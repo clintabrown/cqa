@@ -1,4 +1,4 @@
-import { generateQuote, QuoteApiError } from '../api/quote-api';
+import { QuoteApiError, generateQuote } from '../api/quote-api';
 
 const validQuote = {
   quoteId: '4f7c1d2e-9a3b-4e6a-8f1d-0b2c3d4e5f60',
@@ -21,7 +21,9 @@ function jsonResponse(body: unknown, status = 200): Response {
 
 describe('generateQuote success', () => {
   it('returns the quote from the API', async () => {
-    const fetchImpl = jest.fn().mockResolvedValue(jsonResponse(validQuote)) as unknown as typeof fetch;
+    const fetchImpl = jest
+      .fn()
+      .mockResolvedValue(jsonResponse(validQuote)) as unknown as typeof fetch;
 
     const quote = await generateQuote(validRequest, { fetchImpl });
 
@@ -32,7 +34,7 @@ describe('generateQuote success', () => {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(validRequest),
-      })
+      }),
     );
   });
 
@@ -42,7 +44,7 @@ describe('generateQuote success', () => {
       .mockResolvedValue(jsonResponse({ quoteId: 'nope' })) as unknown as typeof fetch;
 
     await expect(generateQuote(validRequest, { fetchImpl })).rejects.toThrow(
-      new QuoteApiError('The quote data is not valid. Try again.')
+      new QuoteApiError('The quote data is not valid. Try again.'),
     );
   });
 });
@@ -52,7 +54,7 @@ describe('generateQuote failure mapping', () => {
     const fetchImpl = jest
       .fn()
       .mockResolvedValue(
-        jsonResponse({ error: { code: 'QUOTE_SERVICE_TIMEOUT', message: 'Take a break.' } }, 504)
+        jsonResponse({ error: { code: 'QUOTE_SERVICE_TIMEOUT', message: 'Take a break.' } }, 504),
       ) as unknown as typeof fetch;
 
     await expect(generateQuote(validRequest, { fetchImpl })).rejects.toThrow('Take a break.');
@@ -61,10 +63,12 @@ describe('generateQuote failure mapping', () => {
   it('falls back to the generic message when the body is not JSON', async () => {
     const fetchImpl = jest
       .fn()
-      .mockResolvedValue(new Response('Gateway Timeout', { status: 504 })) as unknown as typeof fetch;
+      .mockResolvedValue(
+        new Response('Gateway Timeout', { status: 504 }),
+      ) as unknown as typeof fetch;
 
     await expect(generateQuote(validRequest, { fetchImpl })).rejects.toThrow(
-      'The quote service is temporarily unavailable. Try again.'
+      'The quote service is temporarily unavailable. Try again.',
     );
   });
 
@@ -74,15 +78,17 @@ describe('generateQuote failure mapping', () => {
       .mockResolvedValue(jsonResponse({ error: { code: 'X' } }, 502)) as unknown as typeof fetch;
 
     await expect(generateQuote(validRequest, { fetchImpl })).rejects.toThrow(
-      'The quote service is temporarily unavailable. Try again.'
+      'The quote service is temporarily unavailable. Try again.',
     );
   });
 
   it('shows a friendly message on a network failure', async () => {
-    const fetchImpl = jest.fn().mockRejectedValue(new TypeError('network down')) as unknown as typeof fetch;
+    const fetchImpl = jest
+      .fn()
+      .mockRejectedValue(new TypeError('network down')) as unknown as typeof fetch;
 
     await expect(generateQuote(validRequest, { fetchImpl })).rejects.toThrow(
-      'The quote service could not be reached. Try again.'
+      'The quote service could not be reached. Try again.',
     );
   });
 
@@ -96,8 +102,8 @@ describe('generateQuote failure mapping', () => {
         });
       })) as unknown as typeof fetch;
 
-    await expect(generateQuote(validRequest, { fetchImpl: hanging, timeoutMs: 20 })).rejects.toThrow(
-      'The quote request timed out. Try again.'
-    );
+    await expect(
+      generateQuote(validRequest, { fetchImpl: hanging, timeoutMs: 20 }),
+    ).rejects.toThrow('The quote request timed out. Try again.');
   }, 10_000);
 });

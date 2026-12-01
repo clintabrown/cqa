@@ -1,5 +1,5 @@
-import { useRef, useState, type FormEvent } from 'react';
 import { QuoteRequestSchema, type QuoteResponse } from '@cqa/shared/contract';
+import { type FormEvent, useRef, useState } from 'react';
 import { generateQuote } from './api/quote-api';
 import { ErrorBanner } from './components/ErrorBanner';
 import { QuoteForm, type QuoteFormValues } from './components/QuoteForm';
@@ -17,7 +17,7 @@ export function App() {
   const [quote, setQuote] = useState<QuoteResponse | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const statusRef = useRef<HTMLDivElement>(null);
+  const statusRef = useRef<HTMLOutputElement>(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
@@ -54,7 +54,7 @@ export function App() {
     } catch (error) {
       setQuote(null);
       setErrorMessage(
-        error instanceof Error ? error.message : 'The quote request failed. Try again.'
+        error instanceof Error ? error.message : 'The quote request failed. Try again.',
       );
       setStatus('error');
     } finally {
@@ -78,9 +78,9 @@ export function App() {
         submitting={submitting}
         fieldErrors={fieldErrors}
       />
-      <div
+      {/* <output> carries the implicit ARIA status role, so screen readers announce it. */}
+      <output
         className="status-region"
-        role="status"
         aria-live="polite"
         aria-busy={submitting}
         tabIndex={-1}
@@ -89,7 +89,7 @@ export function App() {
         {submitting && <p className="loading">Generating the quote. Please wait.</p>}
         {status === 'error' && errorMessage !== '' && <ErrorBanner message={errorMessage} />}
         {status === 'success' && quote !== null && <QuoteResult quote={quote} />}
-      </div>
+      </output>
     </main>
   );
 }

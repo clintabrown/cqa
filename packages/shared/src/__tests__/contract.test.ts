@@ -4,7 +4,7 @@ import {
   LOAN_TERM_MAX_MONTHS,
   LOAN_TERM_MIN_MONTHS,
 } from '../constants';
-import { QuoteRequestSchema, QuoteResponseSchema, type QuoteRequest } from '../contract';
+import { type QuoteRequest, QuoteRequestSchema, QuoteResponseSchema } from '../contract';
 
 const AMOUNT_RANGE_MESSAGE = `Enter a loan amount between ${LOAN_AMOUNT_MIN} and ${LOAN_AMOUNT_MAX} AUD.`;
 const TERM_RANGE_MESSAGE = `Enter a whole number of months between ${LOAN_TERM_MIN_MONTHS} and ${LOAN_TERM_MAX_MONTHS}.`;
@@ -42,7 +42,10 @@ describe('QuoteRequestSchema', () => {
     });
 
     it('rejects an amount above the maximum', () => {
-      const result = QuoteRequestSchema.safeParse({ ...validRequest, loanAmount: LOAN_AMOUNT_MAX + 1 });
+      const result = QuoteRequestSchema.safeParse({
+        ...validRequest,
+        loanAmount: LOAN_AMOUNT_MAX + 1,
+      });
       expect(result.success).toBe(false);
     });
 
@@ -52,7 +55,10 @@ describe('QuoteRequestSchema', () => {
     });
 
     it('rejects NaN with the amount message', () => {
-      const result = QuoteRequestSchema.safeParse({ ...validRequest, loanAmount: Number('not-a-number') });
+      const result = QuoteRequestSchema.safeParse({
+        ...validRequest,
+        loanAmount: Number('not-a-number'),
+      });
       expect(result.success).toBe(false);
     });
 
@@ -85,7 +91,10 @@ describe('QuoteRequestSchema', () => {
     });
 
     it('rejects a term above the maximum', () => {
-      const result = QuoteRequestSchema.safeParse({ ...validRequest, loanTermInMonths: LOAN_TERM_MAX_MONTHS + 1 });
+      const result = QuoteRequestSchema.safeParse({
+        ...validRequest,
+        loanTermInMonths: LOAN_TERM_MAX_MONTHS + 1,
+      });
       expect(result.success).toBe(false);
     });
 

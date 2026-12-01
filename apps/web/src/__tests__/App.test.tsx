@@ -1,5 +1,5 @@
-import { render } from '@testing-library/react';
 import { screen, waitFor } from '@testing-library/dom';
+import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 import { App } from '../App';
@@ -37,9 +37,11 @@ describe('App form validation', () => {
     await user.type(screen.getByLabelText('Loan term (months)'), '3');
     await user.click(screen.getByRole('button', { name: 'Generate quote' }));
 
-    expect(await screen.findByText('Enter a loan amount between 1000 and 5000000 AUD.')).toBeVisible();
     expect(
-      await screen.findByText('Enter a whole number of months between 6 and 360.')
+      await screen.findByText('Enter a loan amount between 1000 and 5000000 AUD.'),
+    ).toBeVisible();
+    expect(
+      await screen.findByText('Enter a whole number of months between 6 and 360.'),
     ).toBeVisible();
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -66,7 +68,7 @@ describe('App loading state', () => {
       () =>
         new Promise<Response>((resolve) => {
           resolveFetch = resolve;
-        })
+        }),
     );
     render(<App />);
 
@@ -82,7 +84,7 @@ describe('App loading state', () => {
       new Response(JSON.stringify(validQuote), {
         status: 200,
         headers: { 'content-type': 'application/json' },
-      })
+      }),
     );
     await waitFor(() => {
       expect(screen.getByText('Your quote')).toBeVisible();
@@ -93,14 +95,13 @@ describe('App loading state', () => {
 describe('App success state', () => {
   it('renders the quote in AUD with the rate as a percentage', async () => {
     const user = userEvent.setup();
-    globalThis.fetch = mockFetch(
-      () =>
-        Promise.resolve(
-          new Response(JSON.stringify(validQuote), {
-            status: 200,
-            headers: { 'content-type': 'application/json' },
-          })
-        )
+    globalThis.fetch = mockFetch(() =>
+      Promise.resolve(
+        new Response(JSON.stringify(validQuote), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        }),
+      ),
     );
     render(<App />);
 
@@ -120,14 +121,13 @@ describe('App success state', () => {
 
   it('sends the validated loan details to the API', async () => {
     const user = userEvent.setup();
-    globalThis.fetch = mockFetch(
-      () =>
-        Promise.resolve(
-          new Response(JSON.stringify(validQuote), {
-            status: 200,
-            headers: { 'content-type': 'application/json' },
-          })
-        )
+    globalThis.fetch = mockFetch(() =>
+      Promise.resolve(
+        new Response(JSON.stringify(validQuote), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        }),
+      ),
     );
     render(<App />);
 
@@ -140,7 +140,7 @@ describe('App success state', () => {
       expect.objectContaining({
         method: 'POST',
         body: JSON.stringify(validRequest),
-      })
+      }),
     );
   });
 });
@@ -148,19 +148,18 @@ describe('App success state', () => {
 describe('App error state', () => {
   it('shows the friendly message from the API on a failure', async () => {
     const user = userEvent.setup();
-    globalThis.fetch = mockFetch(
-      () =>
-        Promise.resolve(
-          new Response(
-            JSON.stringify({
-              error: {
-                code: 'QUOTE_SERVICE_UNAVAILABLE',
-                message: 'The quote service is temporarily unavailable. Try again.',
-              },
-            }),
-            { status: 502, headers: { 'content-type': 'application/json' } }
-          )
-        )
+    globalThis.fetch = mockFetch(() =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify({
+            error: {
+              code: 'QUOTE_SERVICE_UNAVAILABLE',
+              message: 'The quote service is temporarily unavailable. Try again.',
+            },
+          }),
+          { status: 502, headers: { 'content-type': 'application/json' } },
+        ),
+      ),
     );
     render(<App />);
 
@@ -169,7 +168,9 @@ describe('App error state', () => {
 
     expect(await screen.findByRole('alert')).toBeVisible();
     expect(screen.getByText('The quote could not be generated')).toBeVisible();
-    expect(screen.getByText('The quote service is temporarily unavailable. Try again.')).toBeVisible();
+    expect(
+      screen.getByText('The quote service is temporarily unavailable. Try again.'),
+    ).toBeVisible();
     expect(screen.queryByText('Your quote')).not.toBeInTheDocument();
   });
 
@@ -181,7 +182,9 @@ describe('App error state', () => {
     await fillValidForm(user);
     await user.click(screen.getByRole('button', { name: 'Generate quote' }));
 
-    expect(await screen.findByText('The quote service could not be reached. Try again.')).toBeVisible();
+    expect(
+      await screen.findByText('The quote service could not be reached. Try again.'),
+    ).toBeVisible();
   });
 });
 
@@ -196,14 +199,13 @@ describe('accessibility', () => {
 
   it('has no WCAG violations on the result page', async () => {
     const user = userEvent.setup();
-    globalThis.fetch = mockFetch(
-      () =>
-        Promise.resolve(
-          new Response(JSON.stringify(validQuote), {
-            status: 200,
-            headers: { 'content-type': 'application/json' },
-          })
-        )
+    globalThis.fetch = mockFetch(() =>
+      Promise.resolve(
+        new Response(JSON.stringify(validQuote), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        }),
+      ),
     );
     const { container } = render(<App />);
 

@@ -1,5 +1,11 @@
+import {
+  LOAN_AMOUNT_MAX,
+  LOAN_AMOUNT_MIN,
+  LOAN_TERM_MAX_MONTHS,
+  LOAN_TERM_MIN_MONTHS,
+  RISK_BANDS,
+} from '@cqa/shared/contract';
 import type { FormEvent } from 'react';
-import { LOAN_AMOUNT_MAX, LOAN_AMOUNT_MIN, LOAN_TERM_MAX_MONTHS, LOAN_TERM_MIN_MONTHS, RISK_BANDS } from '@cqa/shared/contract';
 
 /** The raw form values. All values are strings until the submit converts them. */
 export interface QuoteFormValues {
@@ -18,13 +24,7 @@ interface QuoteFormProps {
   fieldErrors: QuoteFormFieldErrors;
 }
 
-export function QuoteForm({
-  values,
-  onChange,
-  onSubmit,
-  submitting,
-  fieldErrors,
-}: QuoteFormProps) {
+export function QuoteForm({ values, onChange, onSubmit, submitting, fieldErrors }: QuoteFormProps) {
   function setField(key: keyof QuoteFormValues, value: string): void {
     onChange({ ...values, [key]: value });
   }

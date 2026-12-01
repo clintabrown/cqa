@@ -1,5 +1,5 @@
 import os from 'node:os';
-import { createLogger, type Logger } from '../logger';
+import { type Logger, createLogger } from '../logger';
 
 describe('createLogger', () => {
   function capture(): { lines: Array<Record<string, unknown>>; writer: (line: string) => void } {

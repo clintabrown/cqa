@@ -19,7 +19,11 @@ export interface ApiErrorBody {
 }
 
 /** Builds an error body. */
-export function apiErrorBody(code: string, message: string, details?: ApiErrorDetail[]): ApiErrorBody {
+export function apiErrorBody(
+  code: string,
+  message: string,
+  details?: ApiErrorDetail[],
+): ApiErrorBody {
   if (details === undefined) {
     return { error: { code, message } };
   }

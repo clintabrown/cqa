@@ -1,4 +1,4 @@
-import { QuoteResponseSchema, type QuoteRequest, type QuoteResponse } from '@cqa/shared/contract';
+import { type QuoteRequest, type QuoteResponse, QuoteResponseSchema } from '@cqa/shared/contract';
 
 /** The error that the web app shows when a quote request fails. */
 export class QuoteApiError extends Error {}
@@ -22,7 +22,7 @@ function isAbortError(error: unknown): boolean {
  */
 export async function generateQuote(
   request: QuoteRequest,
-  deps: GenerateQuoteDeps = {}
+  deps: GenerateQuoteDeps = {},
 ): Promise<QuoteResponse> {
   const fetchImpl = deps.fetchImpl ?? fetch;
   const timeoutMs = deps.timeoutMs ?? 30_000;

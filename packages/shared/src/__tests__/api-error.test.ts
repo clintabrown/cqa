@@ -11,7 +11,7 @@ describe('apiErrorBody', () => {
     expect(
       apiErrorBody('VALIDATION_ERROR', 'The request data is not valid.', [
         { path: 'loanAmount', message: 'Enter a loan amount.' },
-      ])
+      ]),
     ).toEqual({
       error: {
         code: 'VALIDATION_ERROR',
