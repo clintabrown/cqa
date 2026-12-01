@@ -1,0 +1,30 @@
+{
+  "name": "commission-quote-app",
+  "private": true,
+  "packageManager": "yarn@4.9.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "yarn workspace @cqa/shared build && concurrently -k -n web,quote-api,vendor-api -c cyan,green,magenta \"yarn workspace @cqa/web dev\" \"yarn workspace @cqa/quote-api dev\" \"yarn workspace @cqa/vendor-api dev\"",
+    "build": "yarn workspaces foreach -At run build",
+    "test": "yarn workspace @cqa/shared build && yarn workspaces foreach -At run test",
+    "test:coverage": "yarn workspace @cqa/shared build && yarn workspaces foreach -At run test:coverage",
+    "lint": "biome check .",
+    "format": "biome format --write . && biome check --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "@types/jest": "^29.5.14",
+    "@types/node": "^24.0.1",
+    "concurrently": "^9.1.2",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.3.1",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}

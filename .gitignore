@@ -155,3 +155,9 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Commission Quote App
+# The root .env file is committed. It contains local values only. It contains no secrets.
+!.env
+# Real secrets live in .local-secrets. The file is never committed.
+.local-secrets
