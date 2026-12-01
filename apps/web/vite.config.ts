@@ -12,4 +12,12 @@ export default defineConfig({
       },
     },
   },
+  build: {
+    commonjsOptions: {
+      // @cqa/shared is a linked workspace package. Its real path sits outside
+      // node_modules, so include it here for CJS-to-ESM interop.
+      include: [/packages[\\/]shared[\\/]dist/, /node_modules/],
+    },
+  },
 });
+

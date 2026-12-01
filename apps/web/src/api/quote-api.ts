@@ -1,4 +1,4 @@
-import { QuoteResponseSchema, type QuoteRequest, type QuoteResponse } from '@cqa/shared';
+import { QuoteResponseSchema, type QuoteRequest, type QuoteResponse } from '@cqa/shared/contract';
 
 /** The error that the web app shows when a quote request fails. */
 export class QuoteApiError extends Error {}

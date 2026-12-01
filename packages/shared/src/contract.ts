@@ -7,6 +7,17 @@ import {
   RISK_BANDS,
 } from './constants';
 
+// Re-export the domain constants. This module is the browser-safe entry point:
+// it contains no Node-only code.
+export {
+  LOAN_AMOUNT_MAX,
+  LOAN_AMOUNT_MIN,
+  LOAN_TERM_MAX_MONTHS,
+  LOAN_TERM_MIN_MONTHS,
+  RISK_BANDS,
+  type RiskBand,
+} from './constants';
+
 /**
  * The agreed request payload for a commission quote.
  * The web form, the quote API and the vendor API all validate against this schema.

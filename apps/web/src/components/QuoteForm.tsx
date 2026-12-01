@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react';
-import { LOAN_AMOUNT_MAX, LOAN_AMOUNT_MIN, LOAN_TERM_MAX_MONTHS, LOAN_TERM_MIN_MONTHS, RISK_BANDS } from '@cqa/shared';
+import { LOAN_AMOUNT_MAX, LOAN_AMOUNT_MIN, LOAN_TERM_MAX_MONTHS, LOAN_TERM_MIN_MONTHS, RISK_BANDS } from '@cqa/shared/contract';
 
 /** The raw form values. All values are strings until the submit converts them. */
 export interface QuoteFormValues {

@@ -1,4 +1,4 @@
-import type { QuoteResponse } from '@cqa/shared';
+import type { QuoteResponse } from '@cqa/shared/contract';
 
 const aud = new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD' });
 const percent = new Intl.NumberFormat('en-AU', {

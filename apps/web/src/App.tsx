@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { QuoteRequestSchema, type QuoteResponse } from '@cqa/shared';
+import { QuoteRequestSchema, type QuoteResponse } from '@cqa/shared/contract';
 import { generateQuote } from './api/quote-api';
 import { ErrorBanner } from './components/ErrorBanner';
 import { QuoteForm, type QuoteFormValues } from './components/QuoteForm';

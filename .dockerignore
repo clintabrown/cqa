@@ -1,0 +1,12 @@
+# Keep the build context small. Keep the secrets out of the images.
+.git
+.agents
+node_modules
+**/node_modules
+**/dist
+**/coverage
+.yarn
+docs
+.env
+.local-secrets
+skills-lock.json
