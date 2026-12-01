@@ -5,10 +5,12 @@ import { loadQuoteApiConfig } from './config';
 import { registerShutdown } from './shutdown';
 import { createQuoteApiApp } from './server';
 
-// Local development: load the repo-root env files.
+// The env files live at the repository root. Resolve the path from this file so
+// the app finds the files no matter which directory the process starts in.
 // In Docker, Compose injects the environment and these files do not exist.
-dotenv.config({ path: path.resolve(process.cwd(), '.env'), quiet: true });
-dotenv.config({ path: path.resolve(process.cwd(), '.local-secrets'), quiet: true });
+const repoRoot = path.resolve(__dirname, '../../..');
+dotenv.config({ path: path.join(repoRoot, '.env'), quiet: true });
+dotenv.config({ path: path.join(repoRoot, '.local-secrets'), quiet: true });
 
 const config = loadQuoteApiConfig();
 const logger = createLogger('quote-api');
