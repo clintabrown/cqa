@@ -1,5 +1,5 @@
-import { Router, type Request, type Response } from 'express';
-import { QuoteRequestSchema, apiErrorBody, type Logger } from '@cqa/shared';
+import { type Logger, QuoteRequestSchema, apiErrorBody } from '@cqa/shared';
+import { type Request, type Response, Router } from 'express';
 import type { VendorConfig } from '../config';
 import { createQuote } from '../services/commission';
 

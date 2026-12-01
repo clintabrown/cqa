@@ -34,9 +34,7 @@ describe('createQuote', () => {
     const first = createQuote(request);
     const second = createQuote(request);
 
-    expect(first.quoteId).toMatch(
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
-    );
+    expect(first.quoteId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
     expect(first.quoteId).not.toBe(second.quoteId);
   });
 });

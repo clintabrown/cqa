@@ -1,9 +1,9 @@
 import path from 'node:path';
-import dotenv from 'dotenv';
 import { createLogger } from '@cqa/shared';
+import dotenv from 'dotenv';
 import { loadVendorConfig } from './config';
-import { registerShutdown } from './shutdown';
 import { createVendorApp } from './server';
+import { registerShutdown } from './shutdown';
 
 // The env files live at the repository root. Resolve the path from this file so
 // the app finds the files no matter which directory the process starts in.

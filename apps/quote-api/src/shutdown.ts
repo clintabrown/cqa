@@ -38,13 +38,10 @@ export function registerShutdown(server: ClosableServer, deps: ShutdownDeps): vo
       exit(0);
     });
 
-    timers(
-      () => {
-        logger.error('Forced exit after the shutdown timeout', { task: 'shutdown' });
-        exit(1);
-      },
-      forceExitAfterMs
-    );
+    timers(() => {
+      logger.error('Forced exit after the shutdown timeout', { task: 'shutdown' });
+      exit(1);
+    }, forceExitAfterMs);
   }
 
   process.on('SIGINT', () => shutdown('SIGINT'));

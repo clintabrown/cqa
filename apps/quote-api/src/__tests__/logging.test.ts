@@ -34,7 +34,7 @@ describe('structured logging', () => {
   beforeAll(async () => {
     const vendorApp = createVendorApp(
       { port: 0, failureRate: 0, apiKeys: [SECRET] },
-      { logger: { info: () => {}, warn: () => {}, error: () => {} } }
+      { logger: { info: () => {}, warn: () => {}, error: () => {} } },
     );
     vendorServer = http.createServer(vendorApp);
     await new Promise<void>((resolve) => {
@@ -47,7 +47,7 @@ describe('structured logging', () => {
     const app = createQuoteApiApp(
       { ...quoteConfig, vendorBaseUrl: `http://127.0.0.1:${vendorPort}` },
       // No logger injected: the app uses the real logger that writes to stdout.
-      {}
+      {},
     );
 
     captured = [];

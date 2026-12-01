@@ -1,8 +1,8 @@
+import { type Logger, createLogger } from '@cqa/shared';
 import request from 'supertest';
-import { createLogger, type Logger } from '@cqa/shared';
 import type { VendorConfig } from '../config';
-import { COMMISSION_RATES, roundTo2 } from '../services/commission';
 import { createVendorApp } from '../server';
+import { COMMISSION_RATES, roundTo2 } from '../services/commission';
 
 const silentLogger: Logger = createLogger('vendor-api', { machineId: 'test', writer: () => {} });
 
@@ -46,7 +46,10 @@ describe('POST /v1/quotes security', () => {
     const app = makeApp();
 
     const missing = await request(app).post('/v1/quotes').send(validRequest);
-    const wrong = await request(app).post('/v1/quotes').set('x-api-key', 'wrong-key').send(validRequest);
+    const wrong = await request(app)
+      .post('/v1/quotes')
+      .set('x-api-key', 'wrong-key')
+      .send(validRequest);
 
     expect(missing.status).toBe(401);
     expect(missing.body).toEqual(wrong.body);
@@ -110,11 +113,13 @@ describe('POST /v1/quotes success', () => {
       expect(response.status).toBe(200);
       expect(response.body).toEqual({
         quoteId: expect.stringMatching(
-          /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
         ),
         commissionRate: COMMISSION_RATES[riskBand],
         totalCommission: roundTo2(
-          validRequest.loanAmount * COMMISSION_RATES[riskBand] * (validRequest.loanTermInMonths / 12)
+          validRequest.loanAmount *
+            COMMISSION_RATES[riskBand] *
+            (validRequest.loanTermInMonths / 12),
         ),
       });
     }
@@ -122,8 +127,14 @@ describe('POST /v1/quotes success', () => {
 
   it('creates a new quote ID for each request', async () => {
     const app = makeApp();
-    const first = await request(app).post('/v1/quotes').set('x-api-key', VALID_KEY).send(validRequest);
-    const second = await request(app).post('/v1/quotes').set('x-api-key', VALID_KEY).send(validRequest);
+    const first = await request(app)
+      .post('/v1/quotes')
+      .set('x-api-key', VALID_KEY)
+      .send(validRequest);
+    const second = await request(app)
+      .post('/v1/quotes')
+      .set('x-api-key', VALID_KEY)
+      .send(validRequest);
 
     expect(first.body.quoteId).not.toBe(second.body.quoteId);
   });
@@ -133,7 +144,10 @@ describe('POST /v1/quotes failure simulation', () => {
   it('returns a random 503 when the failure rate is set', async () => {
     const app = makeApp({ failureRate: 1 });
 
-    const response = await request(app).post('/v1/quotes').set('x-api-key', VALID_KEY).send(validRequest);
+    const response = await request(app)
+      .post('/v1/quotes')
+      .set('x-api-key', VALID_KEY)
+      .send(validRequest);
 
     expect(response.status).toBe(503);
     expect(response.body.error.code).toBe('VENDOR_UNAVAILABLE');

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
+import { type Logger, apiErrorBody, createLogger } from '@cqa/shared';
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
-import { apiErrorBody, createLogger, type Logger } from '@cqa/shared';
 import type { VendorConfig } from './config';
 import { createQuotesRouter } from './routes/quotes';
 
@@ -76,16 +76,18 @@ export function createVendorApp(config: VendorConfig, deps: AppDeps = {}): Expre
       return;
     }
 
-    res.status(status).json(
-      apiErrorBody(
-        codeForStatus(status),
-        status === 413
-          ? `The request body is too large. The limit is ${BODY_LIMIT}.`
-          : status === 400
-            ? 'The request body is not valid JSON.'
-            : 'The service failed to process the request.'
-      )
-    );
+    res
+      .status(status)
+      .json(
+        apiErrorBody(
+          codeForStatus(status),
+          status === 413
+            ? `The request body is too large. The limit is ${BODY_LIMIT}.`
+            : status === 400
+              ? 'The request body is not valid JSON.'
+              : 'The service failed to process the request.',
+        ),
+      );
   });
 
   return app;

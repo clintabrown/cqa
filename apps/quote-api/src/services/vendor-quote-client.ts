@@ -1,4 +1,4 @@
-import { QuoteResponseSchema, type QuoteRequest, type QuoteResponse } from '@cqa/shared';
+import { type QuoteRequest, type QuoteResponse, QuoteResponseSchema } from '@cqa/shared';
 import type { QuoteApiConfig } from '../config';
 
 /** A minimal response type for the vendor call. The real fetch response satisfies this shape. */
@@ -68,7 +68,7 @@ function isAbortError(error: unknown): boolean {
  */
 export function createVendorQuoteClient(
   config: QuoteApiConfig,
-  deps: VendorQuoteClientDeps = {}
+  deps: VendorQuoteClientDeps = {},
 ): VendorQuoteClient {
   const fetchImpl = deps.fetchImpl ?? (fetch as unknown as VendorFetch);
   const sleep = deps.sleep ?? defaultSleep;
@@ -78,7 +78,7 @@ export function createVendorQuoteClient(
 
   async function createQuote(
     request: QuoteRequest,
-    options: CreateQuoteOptions = {}
+    options: CreateQuoteOptions = {},
   ): Promise<VendorQuoteResult> {
     const start = now();
     const headers: Record<string, string> = {
@@ -97,7 +97,10 @@ export function createVendorQuoteClient(
       }
 
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), Math.min(config.attemptTimeoutMs, remaining));
+      const timer = setTimeout(
+        () => controller.abort(),
+        Math.min(config.attemptTimeoutMs, remaining),
+      );
       let response: VendorFetchResponse;
       try {
         response = await fetchImpl(url, {
@@ -123,26 +126,41 @@ export function createVendorQuoteClient(
         try {
           body = await response.json();
         } catch {
-          return { ok: false, failure: { kind: 'invalid-response', attempts: attempt, lastStatus: response.status } };
+          return {
+            ok: false,
+            failure: { kind: 'invalid-response', attempts: attempt, lastStatus: response.status },
+          };
         }
         const quote = parseQuote(body);
         if (quote === undefined) {
-          return { ok: false, failure: { kind: 'invalid-response', attempts: attempt, lastStatus: response.status } };
+          return {
+            ok: false,
+            failure: { kind: 'invalid-response', attempts: attempt, lastStatus: response.status },
+          };
         }
         return { ok: true, quote, attempts: attempt };
       }
 
       if (response.status === 401) {
-        return { ok: false, failure: { kind: 'unauthorized', attempts: attempt, lastStatus: response.status } };
+        return {
+          ok: false,
+          failure: { kind: 'unauthorized', attempts: attempt, lastStatus: response.status },
+        };
       }
 
       if (response.status >= 400 && response.status < 500) {
-        return { ok: false, failure: { kind: 'invalid-response', attempts: attempt, lastStatus: response.status } };
+        return {
+          ok: false,
+          failure: { kind: 'invalid-response', attempts: attempt, lastStatus: response.status },
+        };
       }
 
       // A 5xx response is transient. Retry it.
       if (attempt >= maxAttempts) {
-        return { ok: false, failure: { kind: 'unavailable', attempts: attempt, lastStatus: response.status } };
+        return {
+          ok: false,
+          failure: { kind: 'unavailable', attempts: attempt, lastStatus: response.status },
+        };
       }
       await sleep(config.backoffMs[attempt - 1] ?? 0);
       attempt += 1;

@@ -5,10 +5,7 @@
   "engines": {
     "node": ">=24"
   },
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
+  "workspaces": ["apps/*", "packages/*"],
   "scripts": {
     "dev": "yarn workspace @cqa/shared build && concurrently -k -n web,quote-api,vendor-api -c cyan,green,magenta \"yarn workspace @cqa/web dev\" \"yarn workspace @cqa/quote-api dev\" \"yarn workspace @cqa/vendor-api dev\"",
     "build": "yarn workspaces foreach -At run build",

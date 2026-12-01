@@ -1,7 +1,7 @@
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { type Logger, createLogger } from '@cqa/shared';
 import request from 'supertest';
-import { createLogger, type Logger } from '@cqa/shared';
 // Test-only cross-package import: this integration suite exercises the full
 // quote-api -> vendor-api path in one process.
 import { createVendorApp } from '../../../vendor-api/src/server';
@@ -10,7 +10,10 @@ import { createQuoteApiApp } from '../server';
 import type { VendorQuoteFailure, VendorQuoteResult } from '../services/vendor-quote-client';
 
 const silentLogger: Logger = createLogger('quote-api', { machineId: 'test', writer: () => {} });
-const silentVendorLogger: Logger = createLogger('vendor-api', { machineId: 'test', writer: () => {} });
+const silentVendorLogger: Logger = createLogger('vendor-api', {
+  machineId: 'test',
+  writer: () => {},
+});
 
 const validRequest = {
   loanAmount: 25_000,
@@ -168,7 +171,9 @@ describe('request IDs and routes', () => {
       .send({ ...validRequest, loanAmount: 0 });
     expect(echoed.headers['x-request-id']).toBe('r-fixed');
 
-    const created = await request(app).post('/api/quotes').send({ ...validRequest, loanAmount: 0 });
+    const created = await request(app)
+      .post('/api/quotes')
+      .send({ ...validRequest, loanAmount: 0 });
     expect(created.headers['x-request-id']).toEqual(expect.any(String));
   });
 
@@ -219,7 +224,7 @@ describe('integration with a live vendor API', () => {
         vendorBaseUrl: `http://127.0.0.1:${vendorPort}`,
         vendorApiKey: apiKey,
       },
-      { logger: silentLogger }
+      { logger: silentLogger },
     );
   }
 
@@ -230,14 +235,16 @@ describe('integration with a live vendor API', () => {
 
     expect(response.status).toBe(200);
     expect(response.body.quoteId).toMatch(
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
     );
     expect(response.body.commissionRate).toBe(0.0175);
     expect(response.body.totalCommission).toBe(1312.5);
   });
 
   it('maps a vendor 401 to a configuration error', async () => {
-    const response = await request(appForVendor('wrong-key')).post('/api/quotes').send(validRequest);
+    const response = await request(appForVendor('wrong-key'))
+      .post('/api/quotes')
+      .send(validRequest);
 
     expect(response.status).toBe(500);
     expect(response.body.error.code).toBe('VENDOR_CONFIGURATION');

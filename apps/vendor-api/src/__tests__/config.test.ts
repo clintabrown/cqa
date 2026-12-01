@@ -35,13 +35,13 @@ describe('loadVendorConfig', () => {
 
   it('fails when the failure rate is out of range', () => {
     expect(() =>
-      loadVendorConfig({ VENDOR_API_KEYS: 'key-one', VENDOR_FAILURE_RATE: '1.5' })
+      loadVendorConfig({ VENDOR_API_KEYS: 'key-one', VENDOR_FAILURE_RATE: '1.5' }),
     ).toThrow(ConfigError);
   });
 
   it('fails when the port is not a positive integer', () => {
     expect(() => loadVendorConfig({ VENDOR_API_KEYS: 'key-one', VENDOR_API_PORT: '-1' })).toThrow(
-      ConfigError
+      ConfigError,
     );
   });
 });

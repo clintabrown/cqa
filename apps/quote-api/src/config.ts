@@ -62,7 +62,7 @@ export function loadQuoteApiConfig(env: NodeJS.ProcessEnv = process.env): QuoteA
     .filter((ms) => !Number.isNaN(ms));
   if (backoffMs.length !== parsed.data.VENDOR_MAX_RETRIES) {
     throw new ConfigError(
-      `VENDOR_BACKOFF_MS must contain exactly ${parsed.data.VENDOR_MAX_RETRIES} values, one per retry.`
+      `VENDOR_BACKOFF_MS must contain exactly ${parsed.data.VENDOR_MAX_RETRIES} values, one per retry.`,
     );
   }
 

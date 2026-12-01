@@ -3,7 +3,12 @@ module.exports = {
   preset: 'ts-jest',
   testEnvironment: 'node',
   roots: ['<rootDir>/src'],
-  collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/main.ts', '!src/**/*.d.ts', '!src/**/__tests__/**'],
+  collectCoverageFrom: [
+    'src/**/*.{ts,tsx}',
+    '!src/main.ts',
+    '!src/**/*.d.ts',
+    '!src/**/__tests__/**',
+  ],
   coverageProvider: 'v8',
   coverageThreshold: {
     global: { lines: 80, statements: 80, functions: 80, branches: 80 },

@@ -1,8 +1,5 @@
 import type { QuoteApiConfig } from '../config';
-import {
-  createVendorQuoteClient,
-  type VendorFetch,
-} from '../services/vendor-quote-client';
+import { type VendorFetch, createVendorQuoteClient } from '../services/vendor-quote-client';
 
 const config: QuoteApiConfig = {
   port: 3001,
@@ -222,7 +219,13 @@ describe('timeouts', () => {
     const sleeps: number[] = [];
     const client = createVendorQuoteClient(
       { ...config, attemptTimeoutMs: 30, backoffMs: [5, 5, 5], requestDeadlineMs: 500 },
-      { fetchImpl: hanging, sleep: async (ms) => { sleeps.push(ms); }, now: () => 0 }
+      {
+        fetchImpl: hanging,
+        sleep: async (ms) => {
+          sleeps.push(ms);
+        },
+        now: () => 0,
+      },
     );
 
     const result = await client.createQuote({ ...validRequest });

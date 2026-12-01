@@ -1,9 +1,9 @@
-import { Router, type NextFunction, type Request, type Response } from 'express';
-import { QuoteRequestSchema, apiErrorBody, type Logger } from '@cqa/shared';
+import { type Logger, QuoteRequestSchema, apiErrorBody } from '@cqa/shared';
+import { type NextFunction, type Request, type Response, Router } from 'express';
 import type {
+  VendorQuoteClient,
   VendorQuoteFailureKind,
   VendorQuoteResult,
-  VendorQuoteClient,
 } from '../services/vendor-quote-client';
 
 /** The friendly response for each vendor failure kind. */
@@ -97,7 +97,7 @@ export function createQuotesRouter(client: VendorQuoteClient, logger: Logger): R
       } catch (error) {
         next(error);
       }
-    }
+    },
   );
 
   return router;

@@ -42,25 +42,25 @@ describe('loadQuoteApiConfig', () => {
 
   it('fails when the backoff list does not match the retry count', () => {
     expect(() =>
-      loadQuoteApiConfig({ VENDOR_API_KEY: 'key-one', VENDOR_BACKOFF_MS: '100' })
+      loadQuoteApiConfig({ VENDOR_API_KEY: 'key-one', VENDOR_BACKOFF_MS: '100' }),
     ).toThrow(ConfigError);
   });
 
   it('fails when a backoff value is not a whole number', () => {
     expect(() =>
-      loadQuoteApiConfig({ VENDOR_API_KEY: 'key-one', VENDOR_BACKOFF_MS: '100,200.5,300' })
+      loadQuoteApiConfig({ VENDOR_API_KEY: 'key-one', VENDOR_BACKOFF_MS: '100,200.5,300' }),
     ).toThrow(ConfigError);
   });
 
   it('fails when the vendor URL is not a URL', () => {
     expect(() =>
-      loadQuoteApiConfig({ VENDOR_API_KEY: 'key-one', VENDOR_API_BASE_URL: 'not-a-url' })
+      loadQuoteApiConfig({ VENDOR_API_KEY: 'key-one', VENDOR_API_BASE_URL: 'not-a-url' }),
     ).toThrow(ConfigError);
   });
 
   it('fails when the retry count is negative', () => {
     expect(() =>
-      loadQuoteApiConfig({ VENDOR_API_KEY: 'key-one', VENDOR_MAX_RETRIES: '-1' })
+      loadQuoteApiConfig({ VENDOR_API_KEY: 'key-one', VENDOR_MAX_RETRIES: '-1' }),
     ).toThrow(ConfigError);
   });
 });

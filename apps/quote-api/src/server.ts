@@ -1,13 +1,10 @@
 import { randomUUID } from 'node:crypto';
+import { type Logger, apiErrorBody, createLogger } from '@cqa/shared';
 import cors from 'cors';
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
-import { apiErrorBody, createLogger, type Logger } from '@cqa/shared';
 import type { QuoteApiConfig } from './config';
 import { createQuotesRouter } from './routes/quotes';
-import {
-  createVendorQuoteClient,
-  type VendorQuoteClient,
-} from './services/vendor-quote-client';
+import { type VendorQuoteClient, createVendorQuoteClient } from './services/vendor-quote-client';
 
 /** The header that carries the request ID across services. */
 export const REQUEST_ID_HEADER = 'x-request-id';
@@ -86,16 +83,18 @@ export function createQuoteApiApp(config: QuoteApiConfig, deps: AppDeps = {}): E
       return;
     }
 
-    res.status(status).json(
-      apiErrorBody(
-        codeForStatus(status),
-        status === 413
-          ? `The request body is too large. The limit is ${BODY_LIMIT}.`
-          : status === 400
-            ? 'The request body is not valid JSON.'
-            : 'The service failed to process the request.'
-      )
-    );
+    res
+      .status(status)
+      .json(
+        apiErrorBody(
+          codeForStatus(status),
+          status === 413
+            ? `The request body is too large. The limit is ${BODY_LIMIT}.`
+            : status === 400
+              ? 'The request body is not valid JSON.'
+              : 'The service failed to process the request.',
+        ),
+      );
   });
 
   return app;

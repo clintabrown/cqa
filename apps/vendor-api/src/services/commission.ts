@@ -23,7 +23,7 @@ export function roundTo2(value: number): number {
 export function createQuote(request: QuoteRequest): QuoteResponse {
   const commissionRate = COMMISSION_RATES[request.riskBand];
   const totalCommission = roundTo2(
-    request.loanAmount * commissionRate * (request.loanTermInMonths / 12)
+    request.loanAmount * commissionRate * (request.loanTermInMonths / 12),
   );
   return { quoteId: randomUUID(), commissionRate, totalCommission };
 }
