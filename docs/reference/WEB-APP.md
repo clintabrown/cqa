@@ -1,12 +1,32 @@
 # Web App Reference
 
-This document describes the web app of the Commission Quote App. A staff member uses one page. The page has a form, a button, and a status region.
+This document describes the web app of the Commission Quote App. A staff member first sees a sign-in form. After sign-in, the same page shows a quote form, a button, and a status region.
+
+## Staff sign-in
+
+The app shell loads without a credential and shows a staff sign-in form. The form sends the user and password to `GET /api/session`. The quote API checks them against `STAFF_BASIC_AUTH_USER` and `STAFF_BASIC_AUTH_PASSWORD`. On success the app stores the HTTP Basic `Authorization` header in `sessionStorage` for the current tab. Every `/api` call sends that header. Sign-out clears it. A 401 from the quote API also clears it and returns the user to the form.
+
+The quote API's 401 response has no `WWW-Authenticate` header. The browser therefore never opens its own basic auth dialog.
+
+Basic auth does not encrypt the credential. Deploy the edge behind TLS. The sign-in is an interim gate until staff SSO.
+
+## Sign-in states
+
+| State | What the user sees |
+| --- | --- |
+| Idle | The user name field, the password field, and the "Sign in" button. |
+| Loading | The button reads "Signing in..." and is disabled. |
+| Invalid credential | A red banner reads "The user name or password is not correct." |
+| Sign-in service unreachable | A red banner reads "The sign-in service could not be reached. Try again." |
+| Success | The quote page replaces the form. |
+
+The sign-in form checks that both fields are filled before it calls the API. A stored credential that the quote API rejects shows "Your sign-in has expired. Sign in again." on the form.
 
 ## Page layout
 
 The page contains these parts:
 
-1. A heading and one sentence of guidance.
+1. A heading, a "Sign out" button, and one sentence of guidance.
 2. A form with three fields and a "Generate quote" button.
 3. A status region under the form. The region announces the outcome.
 
@@ -60,8 +80,9 @@ The app shows friendly text. It never shows a stack trace or a vendor error body
 | Cause | Message |
 | --- | --- |
 | Validation failure | The field message from the schema. See the form fields table. |
-| Vendor unavailable, timeout, or unreachable | The `message` from the quote API error body. |
+| Quote API error with a message: vendor failure, rate limit, or busy service | The `message` from the quote API error body. |
 | Unexpected API failure | `The quote service is temporarily unavailable. Try again.` |
+| Stored staff credential rejected (401) | `Your sign-in has expired. Sign in again.` on the sign-in form. |
 | Network failure in the browser | `The quote service could not be reached. Try again.` |
 | Browser timeout after 30 seconds | `The quote request timed out. Try again.` |
 
@@ -72,12 +93,13 @@ The browser timeout is the last guard. It fires only when the quote API itself f
 The web app targets WCAG 2.1 level AA:
 
 - Every field has a visible label tied to its input.
+- The sign-in form checks that both fields are filled and shows the error under the field.
 - Field errors link to their fields through `aria-describedby` and `aria-invalid`.
-- The status region announces results through `aria-live`.
-- The app moves the focus to the status region after each request.
+- The status region announces results through `aria-live`. The sign-in error banner uses `role="alert"`.
+- The app moves the focus to the status region after each quote request.
 - The text contrast meets the AA ratio. The focus outline stays visible.
 - All controls work with the keyboard alone.
-- `jest-axe` tests the idle page and the result page for violations.
+- `jest-axe` tests the sign-in page, the idle quote page, and the result page for violations.
 
 ## Responsive layout
 

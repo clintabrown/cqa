@@ -3,13 +3,20 @@ import { type VendorFetch, createVendorQuoteClient } from '../services/vendor-qu
 
 const config: QuoteApiConfig = {
   port: 3001,
+  host: '127.0.0.1',
   vendorBaseUrl: 'http://vendor.test',
   vendorApiKey: 'secret-key',
+  quoteApiKey: 'quote-api-test-key',
   attemptTimeoutMs: 5000,
   maxRetries: 3,
   backoffMs: [250, 500, 1000],
   requestDeadlineMs: 25_000,
   corsOrigins: ['http://localhost:5173'],
+  maxInFlight: 8,
+  rateLimitMax: 1000,
+  rateLimitWindowMs: 60_000,
+  staffUser: 'staff',
+  staffPassword: 'staff-password-16',
 };
 
 const validQuote = {

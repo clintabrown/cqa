@@ -4,6 +4,11 @@ import { z } from 'zod';
 export interface VendorConfig {
   /** The port that the vendor API listens on. */
   port: number;
+  /**
+   * The bind address. Local development uses the loopback. Compose sets every
+   * interface inside the container and does not publish the port.
+   */
+  host: string;
   /** The fraction of valid quote requests that fail at random. 0.03 means 3 requests in 100. */
   failureRate: number;
   /** The API keys that the vendor API accepts. */
@@ -15,6 +20,7 @@ export class ConfigError extends Error {}
 
 const EnvSchema = z.object({
   VENDOR_API_PORT: z.coerce.number().int().positive().default(3002),
+  VENDOR_API_HOST: z.string().trim().min(1).default('127.0.0.1'),
   VENDOR_FAILURE_RATE: z.coerce.number().min(0).max(1).default(0.03),
   VENDOR_API_KEYS: z.string().trim().min(1),
 });
@@ -46,6 +52,7 @@ export function loadVendorConfig(env: NodeJS.ProcessEnv = process.env): VendorCo
 
   return {
     port: parsed.data.VENDOR_API_PORT,
+    host: parsed.data.VENDOR_API_HOST,
     failureRate: parsed.data.VENDOR_FAILURE_RATE,
     apiKeys,
   };

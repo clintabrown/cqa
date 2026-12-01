@@ -9,6 +9,7 @@ const silentLogger: Logger = createLogger('vendor-api', { machineId: 'test', wri
 const VALID_KEY = 'test-key';
 const baseConfig: VendorConfig = {
   port: 3002,
+  host: '127.0.0.1',
   failureRate: 0,
   apiKeys: [VALID_KEY],
 };

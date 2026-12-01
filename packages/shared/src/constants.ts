@@ -4,13 +4,13 @@
  */
 
 /** The smallest loan amount that the contract accepts. */
-export const LOAN_AMOUNT_MIN = 1000;
+export const LOAN_AMOUNT_MIN = 1_000;
 
 /** The largest loan amount that the contract accepts. */
-export const LOAN_AMOUNT_MAX = 5_000_000;
+export const LOAN_AMOUNT_MAX = 1_000_000_000;
 
 /** The shortest loan term that the contract accepts, in months. */
-export const LOAN_TERM_MIN_MONTHS = 6;
+export const LOAN_TERM_MIN_MONTHS = 1;
 
 /** The longest loan term that the contract accepts, in months. */
 export const LOAN_TERM_MAX_MONTHS = 360;

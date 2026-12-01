@@ -16,8 +16,12 @@ const config = loadVendorConfig();
 const logger = createLogger('vendor-api');
 const app = createVendorApp(config, { logger });
 
-const server = app.listen(config.port, () => {
-  logger.info('The vendor API started', { task: 'startup', port: config.port });
+const server = app.listen(config.port, config.host, () => {
+  logger.info('The vendor API started', {
+    task: 'startup',
+    port: config.port,
+    host: config.host,
+  });
 });
 
 registerShutdown(server, { logger });

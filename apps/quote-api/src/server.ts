@@ -2,9 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { type Logger, apiErrorBody, createLogger } from '@cqa/shared';
 import cors from 'cors';
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
+import { createQuoteAccess } from './access';
+import { createInFlightLimiter, createRateLimiter } from './admission';
 import type { QuoteApiConfig } from './config';
 import { createQuotesRouter } from './routes/quotes';
 import { type VendorQuoteClient, createVendorQuoteClient } from './services/vendor-quote-client';
+import { createStaffAccess } from './staff-access';
 
 /** The header that carries the request ID across services. */
 export const REQUEST_ID_HEADER = 'x-request-id';
@@ -16,6 +19,8 @@ export const BODY_LIMIT = '100kb';
 export interface AppDeps {
   logger?: Logger;
   client?: VendorQuoteClient;
+  /** The clock for the rate limiter. Tests inject it. */
+  now?: () => number;
 }
 
 /** Creates the quote API app. The function does not listen; main.ts listens. */
@@ -26,12 +31,16 @@ export function createQuoteApiApp(config: QuoteApiConfig, deps: AppDeps = {}): E
 
   app.disable('x-powered-by');
 
-  // Security: only the configured origins may call the API from a browser.
+  // CORS is a browser policy. It does not authenticate the caller. A non-browser
+  // client can omit Origin or set an allowed value. The proxy key is the control.
   app.use(cors({ origin: config.corsOrigins }));
 
   // Request ID: accept one from the caller or create a new one. Log every request on completion.
   app.use((req: Request, res: Response, next: NextFunction) => {
     const requestId = req.header(REQUEST_ID_HEADER) ?? randomUUID();
+    // Capture the full path before a router mount strips its prefix. Express
+    // restores req.url later, but a rejected request never reaches that point.
+    const requestPath = req.originalUrl.split('?')[0] ?? req.path;
     res.locals.requestId = requestId;
     res.setHeader(REQUEST_ID_HEADER, requestId);
     const start = process.hrtime.bigint();
@@ -41,7 +50,7 @@ export function createQuoteApiApp(config: QuoteApiConfig, deps: AppDeps = {}): E
         task: 'http',
         requestId,
         method: req.method,
-        path: req.path,
+        path: requestPath,
         statusCode: res.statusCode,
         durationMs: Math.round(durationMs),
       });
@@ -49,13 +58,29 @@ export function createQuoteApiApp(config: QuoteApiConfig, deps: AppDeps = {}): E
     next();
   });
 
+  const rateLimiter = createRateLimiter(
+    config.rateLimitMax,
+    config.rateLimitWindowMs,
+    deps.now ?? Date.now,
+  );
+  // The staff gate runs before quote access. A rejected staff request does not
+  // consume the quote rate limit or reach the body parser.
+  app.use('/api', createStaffAccess(config.staffUser, config.staffPassword, logger));
+  app.use('/api/quotes', createQuoteAccess(config.quoteApiKey, rateLimiter, logger));
+
   app.use(express.json({ limit: BODY_LIMIT }));
+
+  // The sign-in form checks the staff credential here before it stores it.
+  app.get('/api/session', (_req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(204).end();
+  });
 
   app.get('/health', (_req: Request, res: Response) => {
     res.json({ status: 'ok' });
   });
 
-  app.use(createQuotesRouter(client, logger));
+  app.use(createQuotesRouter(client, logger, createInFlightLimiter(config.maxInFlight)));
 
   // Unknown routes get the agreed error shape.
   app.use((req: Request, res: Response) => {

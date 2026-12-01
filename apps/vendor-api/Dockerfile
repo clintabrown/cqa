@@ -23,6 +23,8 @@ RUN yarn workspace @cqa/shared build && yarn workspace @cqa/vendor-api build
 # Stage 3: run with the compiled output only.
 FROM node:24-alpine AS runtime
 ENV NODE_ENV=production
+# Compose does not publish this port. The quote API reaches this process on the Compose network.
+ENV VENDOR_API_HOST=0.0.0.0
 WORKDIR /app/apps/vendor-api
 COPY --from=deps /app/node_modules /app/node_modules
 COPY --from=build /app/packages/shared/package.json /app/packages/shared/package.json

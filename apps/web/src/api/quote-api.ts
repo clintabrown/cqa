@@ -1,13 +1,24 @@
 import { type QuoteRequest, type QuoteResponse, QuoteResponseSchema } from '@cqa/shared/contract';
 
 /** The error that the web app shows when a quote request fails. */
-export class QuoteApiError extends Error {}
+export class QuoteApiError extends Error {
+  constructor(
+    message: string,
+    /** The HTTP status. A 401 means the staff sign-in is no longer accepted. */
+    readonly status?: number,
+  ) {
+    super(message);
+    this.name = 'QuoteApiError';
+  }
+}
 
 /** Dependencies for the quote call. Tests inject each one. */
 export interface GenerateQuoteDeps {
   fetchImpl?: typeof fetch;
   /** The last-resort guard for the browser, in milliseconds. */
   timeoutMs?: number;
+  /** The staff Basic Authorization header. The quote API checks it. */
+  authorization?: string;
 }
 
 const GENERIC_FAILURE_MESSAGE = 'The quote service is temporarily unavailable. Try again.';
@@ -29,16 +40,21 @@ export async function generateQuote(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
+  const headers: Record<string, string> = { 'content-type': 'application/json' };
+  if (deps.authorization !== undefined && deps.authorization !== '') {
+    headers.authorization = deps.authorization;
+  }
+
   try {
     const response = await fetchImpl('/api/quotes', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers,
       body: JSON.stringify(request),
       signal: controller.signal,
     });
 
     if (!response.ok) {
-      throw new QuoteApiError(await friendlyMessage(response));
+      throw new QuoteApiError(await friendlyMessage(response), response.status);
     }
 
     const body: unknown = await response.json();

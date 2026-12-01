@@ -1,9 +1,15 @@
 import { QuoteRequestSchema, type QuoteResponse } from '@cqa/shared/contract';
 import { type FormEvent, useRef, useState } from 'react';
-import { generateQuote } from './api/quote-api';
+import { QuoteApiError, generateQuote } from './api/quote-api';
+import {
+  clearStoredAuthorization,
+  readStoredAuthorization,
+  storeAuthorization,
+} from './api/staff-auth';
 import { ErrorBanner } from './components/ErrorBanner';
 import { QuoteForm, type QuoteFormValues } from './components/QuoteForm';
 import { QuoteResult } from './components/QuoteResult';
+import { StaffLogin } from './components/StaffLogin';
 
 type Status = 'idle' | 'submitting' | 'success' | 'error';
 
@@ -12,6 +18,41 @@ const EMPTY_FORM: QuoteFormValues = { loanAmount: '', loanTermInMonths: '', risk
 type FieldErrors = Partial<Record<keyof QuoteFormValues, string>>;
 
 export function App() {
+  const [authorization, setAuthorization] = useState<string | null>(readStoredAuthorization);
+  const [notice, setNotice] = useState('');
+
+  function handleSignedIn(value: string): void {
+    storeAuthorization(value);
+    setNotice('');
+    setAuthorization(value);
+  }
+
+  function handleSignOut(message = ''): void {
+    clearStoredAuthorization();
+    setNotice(message);
+    setAuthorization(null);
+  }
+
+  if (authorization === null) {
+    return <StaffLogin notice={notice} onSignedIn={handleSignedIn} />;
+  }
+
+  return (
+    <QuotePage
+      authorization={authorization}
+      onSignOut={() => handleSignOut()}
+      onUnauthorized={() => handleSignOut('Your sign-in has expired. Sign in again.')}
+    />
+  );
+}
+
+interface QuotePageProps {
+  authorization: string;
+  onSignOut: () => void;
+  onUnauthorized: () => void;
+}
+
+function QuotePage({ authorization, onSignOut, onUnauthorized }: QuotePageProps) {
   const [values, setValues] = useState<QuoteFormValues>(EMPTY_FORM);
   const [status, setStatus] = useState<Status>('idle');
   const [quote, setQuote] = useState<QuoteResponse | null>(null);
@@ -48,10 +89,14 @@ export function App() {
     setStatus('submitting');
 
     try {
-      const result = await generateQuote(parsed.data);
+      const result = await generateQuote(parsed.data, { authorization });
       setQuote(result);
       setStatus('success');
     } catch (error) {
+      if (error instanceof QuoteApiError && error.status === 401) {
+        onUnauthorized();
+        return;
+      }
       setQuote(null);
       setErrorMessage(
         error instanceof Error ? error.message : 'The quote request failed. Try again.',
@@ -67,7 +112,12 @@ export function App() {
 
   return (
     <main className="page">
-      <h1>Commission quote</h1>
+      <div className="page-header">
+        <h1>Commission quote</h1>
+        <button type="button" className="sign-out" onClick={onSignOut}>
+          Sign out
+        </button>
+      </div>
       <p className="intro">
         Enter the loan details. Then generate a commission quote from the quote service.
       </p>

@@ -38,6 +38,21 @@ describe('generateQuote success', () => {
     );
   });
 
+  it('sends the staff Authorization header when the app is signed in', async () => {
+    const fetchImpl = jest
+      .fn()
+      .mockResolvedValue(jsonResponse(validQuote)) as unknown as typeof fetch;
+
+    await generateQuote(validRequest, { fetchImpl, authorization: 'Basic abc' });
+
+    expect(fetchImpl).toHaveBeenCalledWith(
+      '/api/quotes',
+      expect.objectContaining({
+        headers: { 'content-type': 'application/json', authorization: 'Basic abc' },
+      }),
+    );
+  });
+
   it('rejects a quote that does not match the contract', async () => {
     const fetchImpl = jest
       .fn()
@@ -80,6 +95,26 @@ describe('generateQuote failure mapping', () => {
     await expect(generateQuote(validRequest, { fetchImpl })).rejects.toThrow(
       'The quote service is temporarily unavailable. Try again.',
     );
+  });
+
+  it('keeps the 401 status so the app can ask for a new sign-in', async () => {
+    const fetchImpl = jest
+      .fn()
+      .mockResolvedValue(
+        jsonResponse(
+          { error: { code: 'UNAUTHORIZED', message: 'Staff sign-in is required.' } },
+          401,
+        ),
+      ) as unknown as typeof fetch;
+
+    try {
+      await generateQuote(validRequest, { fetchImpl });
+      throw new Error('The quote call should have failed.');
+    } catch (error) {
+      expect(error).toBeInstanceOf(QuoteApiError);
+      expect((error as QuoteApiError).status).toBe(401);
+      expect((error as Error).message).toBe('Staff sign-in is required.');
+    }
   });
 
   it('shows a friendly message on a network failure', async () => {

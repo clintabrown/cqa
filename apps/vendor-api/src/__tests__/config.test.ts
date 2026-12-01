@@ -8,13 +8,19 @@ describe('loadVendorConfig', () => {
       VENDOR_API_KEYS: ' key-one , key-two ',
     });
 
-    expect(config).toEqual({ port: 4242, failureRate: 0.5, apiKeys: ['key-one', 'key-two'] });
+    expect(config).toEqual({
+      port: 4242,
+      host: '127.0.0.1',
+      failureRate: 0.5,
+      apiKeys: ['key-one', 'key-two'],
+    });
   });
 
   it('applies the defaults when only the keys are set', () => {
     const config = loadVendorConfig({ VENDOR_API_KEYS: 'key-one' });
 
     expect(config.port).toBe(3002);
+    expect(config.host).toBe('127.0.0.1');
     expect(config.failureRate).toBe(0.03);
   });
 

@@ -6,10 +6,11 @@ services:
     env_file:
       - .env
       - .local-secrets
-    ports:
-      - "3002:3002"
+    environment:
+      # .env binds localhost for yarn dev. Inside Compose the quote API must reach this process.
+      VENDOR_API_HOST: 0.0.0.0
     healthcheck:
-      test: ["CMD", "wget", "-qO", "/dev/null", "http://localhost:3002/health"]
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3002/health"]
       interval: 5s
       timeout: 3s
       retries: 12
@@ -25,13 +26,13 @@ services:
     environment:
       # Inside Compose, the quote API reaches the vendor by its service name.
       VENDOR_API_BASE_URL: http://vendor-api:3002
-    ports:
-      - "3001:3001"
+      # .env binds localhost for yarn dev. Nginx reaches this process on the Compose network.
+      QUOTE_API_HOST: 0.0.0.0
     depends_on:
       vendor-api:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "-qO", "/dev/null", "http://localhost:3001/health"]
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3001/health"]
       interval: 5s
       timeout: 3s
       retries: 12
@@ -43,6 +44,9 @@ services:
       dockerfile: apps/web/Dockerfile
     ports:
       - "5173:80"
+    volumes:
+      # Runtime mount. The vendor key stays out of the web container environment.
+      - ./.local-secrets:/run/secrets/local-secrets:ro
     depends_on:
       quote-api:
         condition: service_healthy

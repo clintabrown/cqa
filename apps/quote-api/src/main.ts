@@ -16,8 +16,12 @@ const config = loadQuoteApiConfig();
 const logger = createLogger('quote-api');
 const app = createQuoteApiApp(config, { logger });
 
-const server = app.listen(config.port, () => {
-  logger.info('The quote API started', { task: 'startup', port: config.port });
+const server = app.listen(config.port, config.host, () => {
+  logger.info('The quote API started', {
+    task: 'startup',
+    port: config.port,
+    host: config.host,
+  });
 });
 
 registerShutdown(server, { logger });

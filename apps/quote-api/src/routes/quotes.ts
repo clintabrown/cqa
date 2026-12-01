@@ -1,5 +1,6 @@
 import { type Logger, QuoteRequestSchema, apiErrorBody } from '@cqa/shared';
 import { type NextFunction, type Request, type Response, Router } from 'express';
+import type { InFlightLimiter } from '../admission';
 import type {
   VendorQuoteClient,
   VendorQuoteFailureKind,
@@ -39,7 +40,11 @@ const FAILURE_RESPONSES: Record<
 };
 
 /** Creates the quote routes for the quote API. */
-export function createQuotesRouter(client: VendorQuoteClient, logger: Logger): Router {
+export function createQuotesRouter(
+  client: VendorQuoteClient,
+  logger: Logger,
+  inFlight: InFlightLimiter,
+): Router {
   const router = Router();
 
   router.post(
@@ -66,34 +71,50 @@ export function createQuotesRouter(client: VendorQuoteClient, logger: Logger): R
           return;
         }
 
-        const startedAt = Date.now();
-        const result: VendorQuoteResult = await client.createQuote(parsed.data, { requestId });
-        const durationMs = Date.now() - startedAt;
-
-        if (result.ok) {
-          logger.info('Quote generated', {
+        if (!inFlight.tryEnter()) {
+          logger.warn('Rejected a quote request because the service is busy', {
             task: 'generate-quote',
             requestId,
-            statusCode: 200,
-            attempts: result.attempts,
-            durationMs,
+            statusCode: 503,
           });
-          res.status(200).json(result.quote);
+          res
+            .status(503)
+            .json(apiErrorBody('QUOTE_SERVICE_BUSY', 'The quote service is busy. Try again.'));
           return;
         }
 
-        const failure = result.failure;
-        const mapped = FAILURE_RESPONSES[failure.kind];
-        logger.warn('The vendor quote request failed', {
-          task: 'generate-quote',
-          requestId,
-          statusCode: mapped.status,
-          failure: failure.kind,
-          attempts: failure.attempts,
-          vendorStatus: failure.lastStatus,
-          durationMs,
-        });
-        res.status(mapped.status).json(apiErrorBody(mapped.code, mapped.message));
+        try {
+          const startedAt = Date.now();
+          const result: VendorQuoteResult = await client.createQuote(parsed.data, { requestId });
+          const durationMs = Date.now() - startedAt;
+
+          if (result.ok) {
+            logger.info('Quote generated', {
+              task: 'generate-quote',
+              requestId,
+              statusCode: 200,
+              attempts: result.attempts,
+              durationMs,
+            });
+            res.status(200).json(result.quote);
+            return;
+          }
+
+          const failure = result.failure;
+          const mapped = FAILURE_RESPONSES[failure.kind];
+          logger.warn('The vendor quote request failed', {
+            task: 'generate-quote',
+            requestId,
+            statusCode: mapped.status,
+            failure: failure.kind,
+            attempts: failure.attempts,
+            vendorStatus: failure.lastStatus,
+            durationMs,
+          });
+          res.status(mapped.status).json(apiErrorBody(mapped.code, mapped.message));
+        } finally {
+          inFlight.leave();
+        }
       } catch (error) {
         next(error);
       }

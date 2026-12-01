@@ -5,7 +5,7 @@
 
 ## Context
 
-The exercise needs three apps and one shared contract. The staff chose the stack in the design rounds. The same language for the web app and both APIs keeps one set of types across the stack. Yarn 4 ships with the Node.js corepack. The plugin-and-play linker adds ceremony that does not help this project.
+The exercise needs three apps and one shared contract. The project owner chose the stack in the design rounds. The same language for the web app and both APIs keeps one set of types across the stack. Yarn 4 ships with the Node.js corepack. The plugin-and-play linker adds ceremony that does not help this project.
 
 ## Decision
 

@@ -86,7 +86,10 @@ describe('QuoteRequestSchema', () => {
 
   describe('loanTermInMonths', () => {
     it('rejects a term below the minimum', () => {
-      const result = QuoteRequestSchema.safeParse({ ...validRequest, loanTermInMonths: 5 });
+      const result = QuoteRequestSchema.safeParse({
+        ...validRequest,
+        loanTermInMonths: LOAN_TERM_MIN_MONTHS - 1,
+      });
       expect(result.success).toBe(false);
     });
 

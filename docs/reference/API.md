@@ -64,7 +64,7 @@ Example response body:
 
 ## Vendor API (the mock third party)
 
-Base URL: `http://localhost:3002` in local development. `http://vendor-api:3002` inside Compose.
+Base URL: `http://localhost:3002` in local development. The service binds to the loopback and is not published by Compose. Inside Compose, other containers reach it at `http://vendor-api:3002`.
 
 ### `POST /v1/quotes`
 
@@ -105,23 +105,32 @@ The simulation runs after the key check and the validation. A bad key still gets
 
 ## Quote API (the backend for the web app)
 
-Base URL: `http://localhost:3001` in local development. Inside Compose, nginx proxies `/api/` to this service.
+Base URL: `http://localhost:3001` in local development. The service binds to the loopback and is not published by Compose. Nginx proxies `/api/` to this service.
+
+### `GET /api/session`
+
+The web app calls this route after the staff member submits the sign-in form. Send the staff credential as HTTP Basic `Authorization`. The route answers 204 when the credential is correct and 401 when it is missing or wrong. The 401 has no `WWW-Authenticate` header, so the browser shows no basic auth dialog. The response is not cached.
 
 ### `POST /api/quotes`
 
-No API key is needed. The service is for the web app. CORS allows the configured browser origins.
+The caller must send the staff Basic `Authorization` header and `x-quote-api-key` with the value of `QUOTE_API_KEY`. The web proxy sets the proxy key and replaces any client-supplied value. A browser never holds this key. `Origin` is not checked as a credential: a non-browser caller can omit it or set an allowed value. CORS only controls which browser origins may read a response.
 
 | Status | Error code | Cause |
 | --- | --- | --- |
 | 200 | - | The quote from the vendor. |
 | 400 | `VALIDATION_ERROR` | The payload breaks the contract. The `details` array names the fields. |
 | 400 | `INVALID_JSON` | The body is not valid JSON. |
+| 401 | `UNAUTHORIZED` | The staff credential or the `x-quote-api-key` header is missing or wrong. |
 | 413 | `PAYLOAD_TOO_LARGE` | The body exceeds 100 kB. |
+| 429 | `RATE_LIMITED` | The caller passed the quote rate limit. The window is configurable. |
 | 500 | `VENDOR_CONFIGURATION` | The vendor rejected our key. Check `VENDOR_API_KEY` and `VENDOR_API_KEYS`. |
 | 502 | `QUOTE_SERVICE_UNAVAILABLE` | The vendor returned a 5xx after all retries. |
 | 502 | `QUOTE_SERVICE_UNREACHABLE` | The vendor could not be reached after all retries. |
 | 502 | `VENDOR_ERROR` | The vendor returned data that breaks the contract. |
+| 503 | `QUOTE_SERVICE_BUSY` | Too many vendor calls are already in progress. |
 | 504 | `QUOTE_SERVICE_TIMEOUT` | The vendor did not answer before the deadline. |
+
+Nginx also limits requests per client address.
 
 ### `GET /health`
 
@@ -157,28 +166,42 @@ Extra fields may follow. Examples: `statusCode`, `durationMs`, `attempts`. The A
 
 ## Examples
 
-Generate a quote through the whole stack (through nginx in Compose):
+Generate a quote through the whole stack (through nginx in Compose). Use the staff user and password from `.local-secrets`. Set `STAFF_BASIC_AUTH_USER` and `STAFF_BASIC_AUTH_PASSWORD` in your shell first:
 
 ```bash
-curl -X POST http://localhost:5173/api/quotes \
+curl -u "$STAFF_BASIC_AUTH_USER:$STAFF_BASIC_AUTH_PASSWORD" \
+  -X POST http://localhost:5173/api/quotes \
   -H 'Content-Type: application/json' \
   -d '{"loanAmount":25000,"loanTermInMonths":36,"riskBand":"HIGH"}'
 ```
 
-Call the vendor API directly with a valid key:
+Call the quote API directly in local development. The request needs the staff credential and the proxy key. Set `STAFF_BASIC_AUTH_USER`, `STAFF_BASIC_AUTH_PASSWORD`, and `QUOTE_API_KEY` in your shell first:
 
 ```bash
-curl -X POST http://localhost:3002/v1/quotes \
+curl -u "$STAFF_BASIC_AUTH_USER:$STAFF_BASIC_AUTH_PASSWORD" \
+  -X POST http://localhost:3001/api/quotes \
   -H 'Content-Type: application/json' \
-  -H 'x-api-key: dev-quote-api-key' \
+  -H "x-quote-api-key: $QUOTE_API_KEY" \
   -d '{"loanAmount":25000,"loanTermInMonths":36,"riskBand":"HIGH"}'
 ```
 
-Watch the failure path. Start the vendor API with `VENDOR_FAILURE_RATE=1`. Then call the quote API:
+The vendor API is not published. Call it only from another container on the Compose network, with the vendor key. The container expands the key, so it does not need to be exported on the host:
 
 ```bash
-curl -X POST http://localhost:3001/api/quotes \
+docker compose exec quote-api sh -c 'wget -qO- \
+  --header "Content-Type: application/json" \
+  --header "x-api-key: $VENDOR_API_KEY" \
+  --post-data "{\"loanAmount\":25000,\"loanTermInMonths\":36,\"riskBand\":\"HIGH\"}" \
+  http://vendor-api:3002/v1/quotes'
+```
+
+Watch the failure path. Start the vendor API with `VENDOR_FAILURE_RATE=1`. Then call the quote API with the staff credential and the proxy key:
+
+```bash
+curl -u "$STAFF_BASIC_AUTH_USER:$STAFF_BASIC_AUTH_PASSWORD" \
+  -X POST http://localhost:3001/api/quotes \
   -H 'Content-Type: application/json' \
+  -H "x-quote-api-key: $QUOTE_API_KEY" \
   -d '{"loanAmount":25000,"loanTermInMonths":36,"riskBand":"HIGH"}'
 ```
 

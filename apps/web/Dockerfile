@@ -21,7 +21,13 @@ COPY apps/web apps/web
 RUN yarn workspace @cqa/shared build && yarn workspace @cqa/web build
 
 # Stage 3: serve the static bundle. Proxy the API calls to the quote API.
+# The official entrypoint substitutes ${QUOTE_API_KEY} and leaves nginx variables alone.
 FROM nginx:alpine AS runtime
-COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
+ENV NGINX_ENVSUBST_FILTER=^QUOTE_API_KEY$
+COPY apps/web/nginx.conf.template /etc/nginx/templates/default.conf.template
+COPY apps/web/docker-entrypoint.sh /docker-entrypoint-auth.sh
+RUN chmod +x /docker-entrypoint-auth.sh
 COPY --from=build /app/apps/web/dist /usr/share/nginx/html
 EXPOSE 80
+ENTRYPOINT ["/docker-entrypoint-auth.sh"]
+CMD ["nginx", "-g", "daemon off;"]

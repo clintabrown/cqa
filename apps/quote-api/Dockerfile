@@ -23,6 +23,8 @@ RUN yarn workspace @cqa/shared build && yarn workspace @cqa/quote-api build
 # Stage 3: run with the compiled output only.
 FROM node:24-alpine AS runtime
 ENV NODE_ENV=production
+# Compose does not publish this port. Inside the container the proxy must be able to connect.
+ENV QUOTE_API_HOST=0.0.0.0
 WORKDIR /app/apps/quote-api
 COPY --from=deps /app/node_modules /app/node_modules
 COPY --from=build /app/packages/shared/package.json /app/packages/shared/package.json
