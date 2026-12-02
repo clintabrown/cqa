@@ -51,7 +51,7 @@ export function StaffLogin({ onSignedIn, notice }: StaffLoginProps) {
   }
 
   return (
-    <main className="page">aff sign-in
+    <main className="page">
       <h1>Commission quote</h1>
       <p className="intro">Sign in with your staff account to generate commission quotes.</p>
 

@@ -17,8 +17,6 @@ Only the web container publishes a host port. Nginx proxies `/api/` to the quote
 
 ```
 Browser ── POST /api/quotes ──> quote API ── POST /v1/quotes + x-api-key ──> vendor API (mock)
-   ^                                │
-   └── quote or friendly error ─────┘
 ```
 
 The browser never receives the vendor API key or the quote API key. The quote API stores the vendor key as a secret. The web proxy stores the quote API key and sets it on the forwarded request. The vendor API checks its key on every request.
@@ -44,7 +42,7 @@ The browser never receives the vendor API key or the quote API key. The quote AP
    docker compose up --build -d
    ```
 
-3. Open `http://localhost:5173` in a browser. Sign in with the staff user and password from `.local-secrets`.
+3. Open `http://localhost:5173` in a browser. Sign in with `STAFF_BASIC_AUTH_USER` and `STAFF_BASIC_AUTH_PASSWORD` values from `.local-secrets`.
 
 4. Stop the stack:
 
@@ -82,7 +80,7 @@ Each image uses a multi-stage build. The dependency layer repeats only when the 
    yarn dev
    ```
 
-5. Open `http://localhost:5173` in a browser. Sign in with the staff user and password from `.local-secrets`.
+5. Open `http://localhost:5173` in a browser. Sign in with `STAFF_BASIC_AUTH_USER` and `STAFF_BASIC_AUTH_PASSWORD` values from `.local-secrets`.
 
 ## Tests
 
@@ -193,12 +191,11 @@ The level is `info`, `warn`, or `error`. The `machine` field holds the host name
 - Replace the shared staff password with staff SSO for the web app. Basic auth is an interim gate.
 - Persist every quote. Lending systems need a trace of each quote for audit.
 - Add tracing and metrics. OpenTelemetry spans for each request. Prometheus counters for vendor failures.
-- Instructions (AGENTS.md) and skills for agents.
-- Add a circuit breaker for the vendor API. It would stop long waits during a vendor outage.
-- Move the rate limit to a shared store. The current limit is per process, so each replica has its own budget.
 - Split the shared package into a browser build and a server build. This removes the interop override in the Vite config.
 - Add a CI pipeline. Run lint, tests, and the Docker build on each push.
+- Use a secrets manager to mount secrets in local and deployed environments.
 - Add end-to-end tests. Drive the full stack in a Compose environment.
+- Provision infrastructure-as-code and deploy the application to pre-production and production environments.
 
 ## AI usage
 
