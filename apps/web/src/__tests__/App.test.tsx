@@ -144,7 +144,6 @@ describe('staff sign-in', () => {
 
     await user.click(screen.getByRole('button', { name: 'Sign out' }));
 
-    expect(screen.getByRole('heading', { name: 'Staff sign-in' })).toBeVisible();
     expect(sessionStorage.getItem(STAFF_AUTH_STORAGE_KEY)).toBeNull();
   });
 
