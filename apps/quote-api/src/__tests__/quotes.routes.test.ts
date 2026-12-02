@@ -196,7 +196,7 @@ describe('staff access', () => {
 
   it('answers 204 from the session check for the staff credential', async () => {
     const response = await request(makeApp())
-      .get('/api/session')
+      .post('/api/session')
       .set('authorization', STAFF_AUTHORIZATION);
 
     expect(response.status).toBe(204);
@@ -204,7 +204,7 @@ describe('staff access', () => {
   });
 
   it('rejects the session check without a staff credential', async () => {
-    const response = await request(makeApp()).get('/api/session');
+    const response = await request(makeApp()).post('/api/session');
 
     expect(response.status).toBe(401);
     expect(response.body.error.code).toBe('UNAUTHORIZED');

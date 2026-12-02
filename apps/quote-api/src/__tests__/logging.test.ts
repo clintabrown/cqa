@@ -75,7 +75,7 @@ describe('structured logging', () => {
       .send(validRequest);
 
     // A rejected request must also log the full path, not the stripped mount path.
-    await request(app).get('/api/session').set('x-request-id', 'r-log-2');
+    await request(app).post('/api/session').set('x-request-id', 'r-log-2');
   });
 
   afterAll(async () => {

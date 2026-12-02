@@ -71,7 +71,7 @@ export function createQuoteApiApp(config: QuoteApiConfig, deps: AppDeps = {}): E
   app.use(express.json({ limit: BODY_LIMIT }));
 
   // The sign-in form checks the staff credential here before it stores it.
-  app.get('/api/session', (_req: Request, res: Response) => {
+  app.post('/api/session', (_req: Request, res: Response) => {
     res.setHeader('Cache-Control', 'no-store');
     res.status(204).end();
   });

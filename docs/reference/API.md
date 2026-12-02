@@ -107,7 +107,7 @@ The simulation runs after the key check and the validation. A bad key still gets
 
 Base URL: `http://localhost:3001` in local development. The service binds to the loopback and is not published by Compose. Nginx proxies `/api/` to this service.
 
-### `GET /api/session`
+### `POST /api/session`
 
 The web app calls this route after the staff member submits the sign-in form. Send the staff credential as HTTP Basic `Authorization`. The route answers 204 when the credential is correct and 401 when it is missing or wrong. The 401 has no `WWW-Authenticate` header, so the browser shows no basic auth dialog. The response is not cached.
 

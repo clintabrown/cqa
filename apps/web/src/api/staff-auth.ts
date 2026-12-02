@@ -62,7 +62,7 @@ export async function signIn(
   const authorization = basicAuthorization(user, password);
   try {
     const response = await fetchImpl('/api/session', {
-      method: 'GET',
+      method: 'POST',
       headers: { authorization },
       cache: 'no-store',
     });

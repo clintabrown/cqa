@@ -85,7 +85,7 @@ describe('staff sign-in check', () => {
     expect(fetchImpl).toHaveBeenCalledWith(
       '/api/session',
       expect.objectContaining({
-        method: 'GET',
+        method: 'POST',
         cache: 'no-store',
         headers: { authorization: basicAuthorization('staff', 'staff-password-16') },
       }),

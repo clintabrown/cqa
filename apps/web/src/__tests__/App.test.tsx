@@ -132,7 +132,7 @@ describe('staff sign-in', () => {
     expect(sessionStorage.getItem(STAFF_AUTH_STORAGE_KEY)).toBe(STAFF_AUTHORIZATION);
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/session',
-      expect.objectContaining({ method: 'GET' }),
+      expect.objectContaining({ method: 'POST' }),
     );
   });
 

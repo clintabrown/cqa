@@ -59,7 +59,7 @@ export function StaffLogin({ onSignedIn, notice }: StaffLoginProps) {
         <output className="sign-in-notice">{notice}</output>
       )}
 
-      <form className="staff-login" onSubmit={handleSubmit} noValidate>
+      <form className="staff-login" method="post" onSubmit={handleSubmit} noValidate>
         <div className="field">
           <label htmlFor="staffUser">Username</label>
           <input
