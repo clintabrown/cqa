@@ -57,7 +57,7 @@ function makeApp(overrides: Partial<QuoteApiConfig> = {}, deps: AppDeps = {}) {
 
 function postQuotes(app: ReturnType<typeof makeApp>) {
   return request(app)
-    .post('/api/quotes')
+    .post('/v1/quotes')
     .set(QUOTE_API_KEY_HEADER, baseConfig.quoteApiKey)
     .set('authorization', STAFF_AUTHORIZATION);
 }
@@ -66,7 +66,7 @@ function stubClient(result: VendorQuoteResult) {
   return { createQuote: async () => result };
 }
 
-describe('POST /api/quotes validation', () => {
+describe('POST /v1/quotes validation', () => {
   it('rejects an invalid loan amount and reports the field', async () => {
     const response = await postQuotes(makeApp()).send({ ...validRequest, loanAmount: 0 });
 
@@ -96,7 +96,7 @@ describe('POST /api/quotes validation', () => {
   });
 });
 
-describe('POST /api/quotes vendor failure mapping', () => {
+describe('POST /v1/quotes vendor failure mapping', () => {
   const cases: Array<{
     failure: VendorQuoteFailure;
     status: number;
@@ -145,8 +145,8 @@ describe('POST /api/quotes vendor failure mapping', () => {
   }
 });
 
-describe('POST /api/quotes success', () => {
-  it.each(['/api/quotes/', '/API/QUOTES'])('serves %s with the proxy key', async (path) => {
+describe('POST /v1/quotes success', () => {
+  it.each(['/v1/quotes/', '/V1/QUOTES'])('serves %s with the proxy key', async (path) => {
     const app = createQuoteApiApp(baseConfig, {
       logger: silentLogger,
       client: stubClient({ ok: true, quote: validQuote, attempts: 1 }),
@@ -178,11 +178,11 @@ describe('staff access', () => {
   it('rejects a missing or wrong staff credential without a browser challenge', async () => {
     const app = makeApp();
     const missing = await request(app)
-      .post('/api/quotes')
+      .post('/v1/quotes')
       .set(QUOTE_API_KEY_HEADER, baseConfig.quoteApiKey)
       .send(validRequest);
     const wrong = await request(app)
-      .post('/api/quotes')
+      .post('/v1/quotes')
       .set(QUOTE_API_KEY_HEADER, baseConfig.quoteApiKey)
       .set('authorization', `Basic ${Buffer.from('staff:wrong-password-16').toString('base64')}`)
       .send(validRequest);
@@ -196,7 +196,7 @@ describe('staff access', () => {
 
   it('answers 204 from the session check for the staff credential', async () => {
     const response = await request(makeApp())
-      .post('/api/session')
+      .post('/v1/session')
       .set('authorization', STAFF_AUTHORIZATION);
 
     expect(response.status).toBe(204);
@@ -204,7 +204,7 @@ describe('staff access', () => {
   });
 
   it('rejects the session check without a staff credential', async () => {
-    const response = await request(makeApp()).post('/api/session');
+    const response = await request(makeApp()).post('/v1/session');
 
     expect(response.status).toBe(401);
     expect(response.body.error.code).toBe('UNAUTHORIZED');
@@ -216,11 +216,11 @@ describe('quote API access', () => {
   it('returns the same response for a missing key and a wrong key', async () => {
     const app = makeApp();
     const missing = await request(app)
-      .post('/api/quotes')
+      .post('/v1/quotes')
       .set('authorization', STAFF_AUTHORIZATION)
       .send(validRequest);
     const wrong = await request(app)
-      .post('/api/quotes')
+      .post('/v1/quotes')
       .set('authorization', STAFF_AUTHORIZATION)
       .set(QUOTE_API_KEY_HEADER, 'wrong-quote-api-key')
       .send(validRequest);
@@ -242,7 +242,7 @@ describe('quote API access', () => {
     });
 
     const spoofed = await request(app)
-      .post('/api/quotes')
+      .post('/v1/quotes')
       .set('Origin', 'http://localhost:5173')
       .set('authorization', STAFF_AUTHORIZATION)
       .send(validRequest);
@@ -255,7 +255,7 @@ describe('quote API access', () => {
     expect(createQuote).toHaveBeenCalledTimes(1);
   });
 
-  it.each(['/api/quotes/', '/API/QUOTES'])('requires the proxy key on %s', async (path) => {
+  it.each(['/v1/quotes/', '/V1/QUOTES'])('requires the proxy key on %s', async (path) => {
     const createQuote = jest.fn(async () => ({
       ok: true as const,
       quote: validQuote,
@@ -277,7 +277,7 @@ describe('quote API access', () => {
 
   it('rejects malformed JSON before parsing when the key is missing', async () => {
     const response = await request(makeApp())
-      .post('/api/quotes')
+      .post('/v1/quotes')
       .set('authorization', STAFF_AUTHORIZATION)
       .set('Content-Type', 'application/json')
       .send('{"loanAmount":');
@@ -289,11 +289,11 @@ describe('quote API access', () => {
   it('does not count unauthorized requests toward the rate limit', async () => {
     const app = makeApp({ rateLimitMax: 1 });
     const first = await request(app)
-      .post('/api/quotes')
+      .post('/v1/quotes')
       .set('authorization', STAFF_AUTHORIZATION)
       .send(validRequest);
     const second = await request(app)
-      .post('/api/quotes')
+      .post('/v1/quotes')
       .set('authorization', STAFF_AUTHORIZATION)
       .send(validRequest);
 
@@ -350,13 +350,13 @@ describe('quote API access', () => {
 
   it('does not require the proxy key for a non-POST request after the staff check', async () => {
     const response = await request(makeApp())
-      .get('/api/quotes')
+      .get('/v1/quotes')
       .set('authorization', STAFF_AUTHORIZATION);
     expect(response.status).toBe(404);
   });
 
   it('does not require the proxy key for the health route', async () => {
-    const response = await request(makeApp()).get('/health');
+    const response = await request(makeApp()).get('/v1/health');
     expect(response.status).toBe(200);
   });
 });
@@ -393,7 +393,7 @@ describe('request IDs and routes', () => {
   });
 
   it('serves the health route', async () => {
-    const response = await request(makeApp()).get('/health');
+    const response = await request(makeApp()).get('/v1/health');
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ status: 'ok' });
@@ -401,7 +401,7 @@ describe('request IDs and routes', () => {
 
   it('returns the agreed error shape for unknown routes', async () => {
     const response = await request(makeApp())
-      .get('/api/nothing')
+      .get('/v1/nothing')
       .set('authorization', STAFF_AUTHORIZATION);
 
     expect(response.status).toBe(404);

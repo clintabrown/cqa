@@ -10,7 +10,7 @@ The vendor API needs an `api-key` header. A browser must never hold a third-part
 ## Decision
 
 - Put a backend between the browser and the vendor API.
-- The browser calls `POST /api/quotes` on the web origin. The app shell is public and shows a staff sign-in form. The quote API checks the staff Basic credential on every `/api` call. The web edge proxies the call and sets `api-key`, replacing any client-supplied value.
+- The browser calls `POST /v1/quotes` on the web origin. The app shell is public and shows a staff sign-in form. The quote API checks the staff Basic credential on every protected `/v1` call. The web edge proxies the call and sets `api-key`, replacing any client-supplied value.
 - The quote API checks the proxy key before it parses the body. It reads `QUOTE_API_KEY` from the environment.
 - The quote API calls `POST /v1/quotes` on the vendor API with `VENDOR_API_KEY`. The key never reaches the browser bundle.
 - The vendor API accepts keys from the `VENDOR_API_KEYS` list. A list models more than one client.
@@ -24,7 +24,7 @@ The vendor API needs an `api-key` header. A browser must never hold a third-part
 
 - The browser code holds no API key. After sign-in it holds the staff Basic credential in `sessionStorage` for the current tab.
 - The staff password is shared by all staff. It is an interim gate until staff SSO arrives.
-- The app shell is public. The quote API rejects every `/api` call without the staff credential and sends no `WWW-Authenticate` challenge.
+- The app shell is public. The quote API rejects every protected `/v1` call without the staff credential and sends no `WWW-Authenticate` challenge.
 - Rotating the staff password needs a restart of the quote API. Rotating the proxy key needs the new value in both the quote API and the web edge, followed by a restart of both. Rotating the vendor key needs the vendor API to accept the new value and a restart of the quote API with that value.
 - A vendor 401 becomes a 500 `VENDOR_CONFIGURATION` for the browser. Our own key is a server problem, not a user problem.
 - One extra service runs in every environment.

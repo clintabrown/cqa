@@ -44,7 +44,7 @@ export function createVendorApp(config: VendorConfig, deps: AppDeps = {}): Expre
 
   app.use(express.json({ limit: BODY_LIMIT }));
 
-  app.get('/health', (_req: Request, res: Response) => {
+  app.get('/v1/health', (_req: Request, res: Response) => {
     res.json({ status: 'ok' });
   });
 

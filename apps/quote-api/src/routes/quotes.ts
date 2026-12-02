@@ -48,7 +48,7 @@ export function createQuotesRouter(
   const router = Router();
 
   router.post(
-    '/api/quotes',
+    '/v1/quotes',
     async (req: Request, res: Response, next: NextFunction): Promise<void> => {
       try {
         const requestId = res.locals.requestId as string;

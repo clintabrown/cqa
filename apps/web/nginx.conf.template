@@ -6,8 +6,8 @@ server {
   server_tokens off;
 
   # The app shell is public. The quote API checks the staff credential on every
-  # /api call and answers 401 without a WWW-Authenticate challenge.
-  location /api/ {
+  # protected /v1 call and answers 401 without a WWW-Authenticate challenge.
+  location /v1/ {
     # Per client address. One address cannot lock out every other address.
     limit_req zone=quotes burst=10 nodelay;
     limit_req_status 429;
@@ -17,8 +17,7 @@ server {
     proxy_set_header Host $host;
     proxy_set_header Connection "";
     proxy_set_header X-Request-Id $http_x_request_id;
-    # The quote API checks the staff credential. It is never trusted as a
-    # proxy key. Replace any client-supplied proxy key with the private value.
+    # Replace any client-supplied proxy key with the private value.
     proxy_set_header Api-Key "${QUOTE_API_KEY}";
     proxy_read_timeout 30s;
   }

@@ -14,7 +14,7 @@ export interface QuoteApiConfig {
   /** The API key that the quote API sends to the vendor API. The key never reaches the browser. */
   vendorApiKey: string;
   /**
-   * The key the web proxy sends on POST /api/quotes. A browser value is not trusted.
+   * The key the web proxy sends on POST /v1/quotes. A browser value is not trusted.
    * Origin is not a credential.
    */
   quoteApiKey: string;
@@ -34,7 +34,7 @@ export interface QuoteApiConfig {
   rateLimitMax: number;
   /** The rate-limit window, in milliseconds. */
   rateLimitWindowMs: number;
-  /** The staff user name. The quote API checks it on every /api call. */
+  /** The staff user name. The quote API checks it on every protected /v1 call. */
   staffUser: string;
   /** The staff password. The API never logs it and never sends a challenge header. */
   staffPassword: string;

@@ -4,7 +4,7 @@ This document describes the web app of the Commission Quote App. A staff member 
 
 ## Staff sign-in
 
-The app shell loads without a credential and shows a staff sign-in form. The form sends the user and password to `POST /api/session`. The quote API checks them against `STAFF_BASIC_AUTH_USER` and `STAFF_BASIC_AUTH_PASSWORD`. On success the app stores the HTTP Basic `Authorization` header in `sessionStorage` for the current tab. Every `/api` call sends that header. Sign-out clears it. A 401 from the quote API also clears it and returns the user to the form.
+The app shell loads without a credential and shows a staff sign-in form. The form sends the user and password to `POST /v1/session`. The quote API checks them against `STAFF_BASIC_AUTH_USER` and `STAFF_BASIC_AUTH_PASSWORD`. On success the app stores the HTTP Basic `Authorization` header in `sessionStorage` for the current tab. Every quote API call sends that header. Sign-out clears it. A 401 from the quote API also clears it and returns the user to the form.
 
 The quote API's 401 response has no `WWW-Authenticate` header. The browser therefore never opens its own basic auth dialog.
 

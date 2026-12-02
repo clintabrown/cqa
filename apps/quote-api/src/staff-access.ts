@@ -19,7 +19,7 @@ function readBasicCredentials(
 }
 
 /**
- * Checks the staff credential on every /api call. The browser sends the Basic
+ * Checks the staff credential on every protected /v1 call. The browser sends the Basic
  * header after the sign-in form succeeds. A rejected request has no
  * WWW-Authenticate header, so the browser never opens its own auth dialog.
  */

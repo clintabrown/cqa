@@ -46,7 +46,7 @@ export async function generateQuote(
   }
 
   try {
-    const response = await fetchImpl('/api/quotes', {
+    const response = await fetchImpl('/v1/quotes', {
       method: 'POST',
       headers,
       body: JSON.stringify(request),

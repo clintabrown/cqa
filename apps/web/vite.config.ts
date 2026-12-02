@@ -28,14 +28,13 @@ export default defineConfig({
     strictPort: true,
     // The web app calls the quote API on the same origin. Vite proxies the calls.
     proxy: {
-      '/api': {
+      '/v1': {
         target: 'http://127.0.0.1:3001',
         changeOrigin: true,
         configure: (proxy) => {
           const { quoteApiKey } = loadEdgeSecrets();
           proxy.on('proxyReq', (proxyReq) => {
-            // The staff Authorization header goes to the quote API, which checks
-            // it. The proxy key is the other gate and never reaches the browser.
+            // Forward the staff credential and replace any client-supplied proxy key.
             setQuoteApiKeyHeader(proxyReq, quoteApiKey);
           });
         },

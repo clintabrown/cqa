@@ -10,7 +10,7 @@ services:
       # .env binds localhost for yarn dev. Inside Compose the quote API must reach this process.
       VENDOR_API_HOST: 0.0.0.0
     healthcheck:
-      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3002/health"]
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3002/v1/health"]
       interval: 5s
       timeout: 3s
       retries: 12
@@ -32,7 +32,7 @@ services:
       vendor-api:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3001/health"]
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3001/v1/health"]
       interval: 5s
       timeout: 3s
       retries: 12

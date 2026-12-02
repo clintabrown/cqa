@@ -63,21 +63,22 @@ export function createQuoteApiApp(config: QuoteApiConfig, deps: AppDeps = {}): E
     config.rateLimitWindowMs,
     deps.now ?? Date.now,
   );
+  // Health stays public so Compose can check it without a staff credential.
+  app.get('/v1/health', (_req: Request, res: Response) => {
+    res.json({ status: 'ok' });
+  });
+
   // The staff gate runs before quote access. A rejected staff request does not
   // consume the quote rate limit or reach the body parser.
-  app.use('/api', createStaffAccess(config.staffUser, config.staffPassword, logger));
-  app.use('/api/quotes', createQuoteAccess(config.quoteApiKey, rateLimiter, logger));
+  app.use('/v1', createStaffAccess(config.staffUser, config.staffPassword, logger));
+  app.use('/v1/quotes', createQuoteAccess(config.quoteApiKey, rateLimiter, logger));
 
   app.use(express.json({ limit: BODY_LIMIT }));
 
   // The sign-in form checks the staff credential here before it stores it.
-  app.post('/api/session', (_req: Request, res: Response) => {
+  app.post('/v1/session', (_req: Request, res: Response) => {
     res.setHeader('Cache-Control', 'no-store');
     res.status(204).end();
-  });
-
-  app.get('/health', (_req: Request, res: Response) => {
-    res.json({ status: 'ok' });
   });
 
   app.use(createQuotesRouter(client, logger, createInFlightLimiter(config.maxInFlight)));

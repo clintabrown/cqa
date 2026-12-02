@@ -1,7 +1,7 @@
 /**
  * The staff credential stays in the browser for the current tab only.
- * The value is the HTTP Basic Authorization header. Every /api call sends it;
- * the quote API checks it. The web edge adds the private proxy key.
+ * The value is the HTTP Basic Authorization header. Every quote API call sends
+ * it; the quote API checks it. The web edge adds the private proxy key.
  */
 export const STAFF_AUTH_STORAGE_KEY = 'cqa.staff.authorization';
 
@@ -61,7 +61,7 @@ export async function signIn(
 ): Promise<SignInResult> {
   const authorization = basicAuthorization(user, password);
   try {
-    const response = await fetchImpl('/api/session', {
+    const response = await fetchImpl('/v1/session', {
       method: 'POST',
       headers: { authorization },
       cache: 'no-store',

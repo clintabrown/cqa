@@ -29,7 +29,7 @@ describe('generateQuote success', () => {
 
     expect(quote).toEqual(validQuote);
     expect(fetchImpl).toHaveBeenCalledWith(
-      '/api/quotes',
+      '/v1/quotes',
       expect.objectContaining({
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -46,7 +46,7 @@ describe('generateQuote success', () => {
     await generateQuote(validRequest, { fetchImpl, authorization: 'Basic abc' });
 
     expect(fetchImpl).toHaveBeenCalledWith(
-      '/api/quotes',
+      '/v1/quotes',
       expect.objectContaining({
         headers: { 'content-type': 'application/json', authorization: 'Basic abc' },
       }),

@@ -68,14 +68,14 @@ describe('structured logging', () => {
     });
 
     await request(app)
-      .post('/api/quotes')
+      .post('/v1/quotes')
       .set('api-key', QUOTE_KEY)
       .set('authorization', STAFF_AUTHORIZATION)
       .set('x-request-id', 'r-log-1')
       .send(validRequest);
 
     // A rejected request must also log the full path, not the stripped mount path.
-    await request(app).post('/api/session').set('x-request-id', 'r-log-2');
+    await request(app).post('/v1/session').set('x-request-id', 'r-log-2');
   });
 
   afterAll(async () => {
@@ -100,11 +100,11 @@ describe('structured logging', () => {
     }
     const requestLine = lines.find((line) => line.task === 'http');
     expect(requestLine?.statusCode).toBe(200);
-    expect(requestLine?.path).toBe('/api/quotes');
+    expect(requestLine?.path).toBe('/v1/quotes');
 
     const rejectedLine = lines.find((line) => line.task === 'http' && line.requestId === 'r-log-2');
     expect(rejectedLine?.statusCode).toBe(401);
-    expect(rejectedLine?.path).toBe('/api/session');
+    expect(rejectedLine?.path).toBe('/v1/session');
   });
 
   it('never writes the API key to the logs', () => {

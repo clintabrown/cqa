@@ -11,12 +11,12 @@ This repository contains a lending platform tool. A staff member enters loan det
 | `apps/vendor-api` | The mock vendor API. It needs a valid `api-key` header. It fails 1 request in 100 at random. | Not published |
 | `packages/shared` | The agreed contract as code. Zod schemas, domain limits, and the logger. The three apps share it. | - |
 
-Only the web container publishes a host port. Nginx proxies `/api/` to the quote API over the Compose network. The quote API and the vendor API are reachable only from that network. In local development both APIs bind to `127.0.0.1`.
+Only the web container publishes a host port. Nginx proxies `/v1/` to the quote API over the Compose network. The quote API and the vendor API are reachable only from that network. In local development both APIs bind to `127.0.0.1`.
 
 ## Architecture
 
 ```
-Browser ── POST /api/quotes ──> quote API ── POST /v1/quotes + api-key ──> vendor API (mock)
+Browser ── POST /v1/quotes ──> quote API ── POST /v1/quotes + api-key ──> vendor API (mock)
 ```
 
 The browser never receives the vendor API key or the quote API key. The quote API stores the vendor key as a secret. The web proxy stores the quote API key and sets it on the forwarded request. The vendor API checks its key on every request.
@@ -144,12 +144,12 @@ Set `VENDOR_FAILURE_RATE=1` in `.env`. Then every vendor request fails with a 50
 - The APIs never write a key to the logs. A test enforces this rule.
 - The vendor API answer for a missing key and an unknown key is the same. The caller learns nothing.
 - The quote API answer for a missing proxy key and a wrong proxy key is the same. Unauthorized calls do not call the vendor and do not consume the rate limit.
-- The quote API checks the staff credential on every `/api` call. After sign-in, the app stores the Basic `Authorization` header in `sessionStorage` for the current tab and explicitly sends it on API requests.
+- The quote API checks the staff credential on every protected `/v1` call. The `/v1/health` check stays public. After sign-in, the app stores the Basic `Authorization` header in `sessionStorage` for the current tab and explicitly sends it on API requests.
 - The web proxy forwards the staff `Authorization` header and sets the private proxy key. The quote API checks both credentials before generating a quote.
 - The Compose stack serves HTTP for local use. Basic auth does not encrypt the credential. Terminate TLS in front of the web container for any shared deployment.
 - Origin is not a credential. A non-browser caller can omit `Origin` or set an allowed value. CORS stops a foreign page from reading a response. It does not authorize a caller.
 - Compose publishes only the web port. The quote API and the vendor API are not published. In local development both APIs bind to `127.0.0.1`.
-- The quote API limits authorized quote requests and caps in-flight vendor calls. Nginx adds a per-address request limit on `/api/`.
+- The quote API limits authorized quote requests and caps in-flight vendor calls. Nginx adds a per-address request limit on `/v1/`.
 - CSRF: the app uses no cookies and no session. Staff SSO remains future work. When SSO adds a cookie, it needs `SameSite`, CSRF protection, and a Host allowlist.
 - The request body limit is 100 kB. Larger bodies get a 413 response.
 - Both APIs handle SIGINT and SIGTERM. In-flight requests finish. The process exits within 10 seconds.

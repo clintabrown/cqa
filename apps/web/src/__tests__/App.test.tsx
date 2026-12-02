@@ -131,7 +131,7 @@ describe('staff sign-in', () => {
     expect(await screen.findByRole('button', { name: 'Generate quote' })).toBeVisible();
     expect(sessionStorage.getItem(STAFF_AUTH_STORAGE_KEY)).toBe(STAFF_AUTHORIZATION);
     expect(fetchMock).toHaveBeenCalledWith(
-      '/api/session',
+      '/v1/session',
       expect.objectContaining({ method: 'POST' }),
     );
   });
@@ -284,7 +284,7 @@ describe('App success state', () => {
     await screen.findByText('Your quote');
 
     expect(globalThis.fetch).toHaveBeenCalledWith(
-      '/api/quotes',
+      '/v1/quotes',
       expect.objectContaining({
         method: 'POST',
         body: JSON.stringify(validRequest),

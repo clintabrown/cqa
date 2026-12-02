@@ -78,7 +78,7 @@ Security: set the `api-key` header to a key from the vendor key list. The respon
 | 413 | `PAYLOAD_TOO_LARGE` | The body exceeds 100 kB. |
 | 503 | `VENDOR_UNAVAILABLE` | The random failure simulation. 3 requests in 100 fail by default. |
 
-### `GET /health`
+### `GET /v1/health`
 
 Returns `{"status":"ok"}`. No key is needed. Compose uses this route for the health check.
 
@@ -105,13 +105,13 @@ The simulation runs after the key check and the validation. A bad key still gets
 
 ## Quote API (the backend for the web app)
 
-Base URL: `http://localhost:3001` in local development. The service binds to the loopback and is not published by Compose. Nginx proxies `/api/` to this service.
+Base URL: `http://localhost:3001` in local development. The service binds to the loopback and is not published by Compose. Nginx proxies `/v1/` to this service.
 
-### `POST /api/session`
+### `POST /v1/session`
 
 The web app calls this route after the staff member submits the sign-in form. Send the staff credential as HTTP Basic `Authorization`. The route answers 204 when the credential is correct and 401 when it is missing or wrong. The 401 has no `WWW-Authenticate` header, so the browser shows no basic auth dialog. The response is not cached.
 
-### `POST /api/quotes`
+### `POST /v1/quotes`
 
 The caller must send the staff Basic `Authorization` header and `api-key` with the value of `QUOTE_API_KEY`. The web proxy sets the proxy key and replaces any client-supplied value. A browser never holds this key. `Origin` is not checked as a credential: a non-browser caller can omit it or set an allowed value. CORS only controls which browser origins may read a response.
 
@@ -132,9 +132,9 @@ The caller must send the staff Basic `Authorization` header and `api-key` with t
 
 Nginx also limits requests per client address.
 
-### `GET /health`
+### `GET /v1/health`
 
-Returns `{"status":"ok"}`. Compose uses this route for the health check.
+Returns `{"status":"ok"}`. No staff credential or key is needed. Compose uses this route for the health check.
 
 ### Retry rules
 
@@ -170,7 +170,7 @@ Generate a quote through the whole stack (through nginx in Compose). Use the sta
 
 ```bash
 curl -u "$STAFF_BASIC_AUTH_USER:$STAFF_BASIC_AUTH_PASSWORD" \
-  -X POST http://localhost:5173/api/quotes \
+  -X POST http://localhost:5173/v1/quotes \
   -H 'Content-Type: application/json' \
   -d '{"loanAmount":25000,"loanTermInMonths":36,"riskBand":"HIGH"}'
 ```
@@ -179,7 +179,7 @@ Call the quote API directly in local development. The request needs the staff cr
 
 ```bash
 curl -u "$STAFF_BASIC_AUTH_USER:$STAFF_BASIC_AUTH_PASSWORD" \
-  -X POST http://localhost:3001/api/quotes \
+  -X POST http://localhost:3001/v1/quotes \
   -H 'Content-Type: application/json' \
   -H "api-key: $QUOTE_API_KEY" \
   -d '{"loanAmount":25000,"loanTermInMonths":36,"riskBand":"HIGH"}'
@@ -199,7 +199,7 @@ Watch the failure path. Start the vendor API with `VENDOR_FAILURE_RATE=1`. Then 
 
 ```bash
 curl -u "$STAFF_BASIC_AUTH_USER:$STAFF_BASIC_AUTH_PASSWORD" \
-  -X POST http://localhost:3001/api/quotes \
+  -X POST http://localhost:3001/v1/quotes \
   -H 'Content-Type: application/json' \
   -H "api-key: $QUOTE_API_KEY" \
   -d '{"loanAmount":25000,"loanTermInMonths":36,"riskBand":"HIGH"}'

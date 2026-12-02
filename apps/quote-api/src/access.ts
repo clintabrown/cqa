@@ -13,7 +13,7 @@ const UNAUTHORIZED_BODY = apiErrorBody('UNAUTHORIZED', 'The caller is not author
 const RATE_LIMIT_BODY = apiErrorBody('RATE_LIMITED', 'Too many quote requests. Try again shortly.');
 
 /**
- * Gates POST /api/quotes. Mount it on that path so Express matches a trailing
+ * Gates POST /v1/quotes. Mount it on that path so Express matches a trailing
  * slash and letter case the same way it matches the route. Origin is not a
  * credential: a non-browser caller can set it or omit it. The proxy key is the
  * credential for this hop. Unauthorized calls do not consume the rate limit.

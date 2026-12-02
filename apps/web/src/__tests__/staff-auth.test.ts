@@ -83,7 +83,7 @@ describe('staff sign-in check', () => {
       expect(decodeAuthorization(result.authorization)).toBe('staff:staff-password-16');
     }
     expect(fetchImpl).toHaveBeenCalledWith(
-      '/api/session',
+      '/v1/session',
       expect.objectContaining({
         method: 'POST',
         cache: 'no-store',

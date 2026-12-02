@@ -192,8 +192,8 @@ describe('request IDs and routes', () => {
     expect(created.headers['x-request-id']).toEqual(expect.any(String));
   });
 
-  it('serves the health route without a key', async () => {
-    const response = await request(makeApp()).get('/health');
+  it('serves the versioned health route without a key', async () => {
+    const response = await request(makeApp()).get('/v1/health');
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ status: 'ok' });
