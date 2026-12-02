@@ -5,12 +5,12 @@
 
 ## Context
 
-The vendor API needs an `x-api-key` header. A browser must never hold a third-party API key. Any key in browser code is public. The exercise asks for a secure integration.
+The vendor API needs an `api-key` header. A browser must never hold a third-party API key. Any key in browser code is public. The exercise asks for a secure integration.
 
 ## Decision
 
 - Put a backend between the browser and the vendor API.
-- The browser calls `POST /api/quotes` on the web origin. The app shell is public and shows a staff sign-in form. The quote API checks the staff Basic credential on every `/api` call. The web edge proxies the call and sets `x-quote-api-key`, replacing any client-supplied value.
+- The browser calls `POST /api/quotes` on the web origin. The app shell is public and shows a staff sign-in form. The quote API checks the staff Basic credential on every `/api` call. The web edge proxies the call and sets `api-key`, replacing any client-supplied value.
 - The quote API checks the proxy key before it parses the body. It reads `QUOTE_API_KEY` from the environment.
 - The quote API calls `POST /v1/quotes` on the vendor API with `VENDOR_API_KEY`. The key never reaches the browser bundle.
 - The vendor API accepts keys from the `VENDOR_API_KEYS` list. A list models more than one client.

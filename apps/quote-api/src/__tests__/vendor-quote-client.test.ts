@@ -80,7 +80,7 @@ describe('createVendorQuoteClient happy path', () => {
     expect(calls).toHaveLength(1);
     expect(sleeps).toEqual([]);
     expect(calls[0]?.url).toBe('http://vendor.test/v1/quotes');
-    expect(headersOf(calls[0]?.init ?? {})['x-api-key']).toBe('secret-key');
+    expect(headersOf(calls[0]?.init ?? {})['api-key']).toBe('secret-key');
     expect(headersOf(calls[0]?.init ?? {})['content-type']).toBe('application/json');
   });
 

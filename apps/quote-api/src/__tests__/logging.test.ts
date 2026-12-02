@@ -69,7 +69,7 @@ describe('structured logging', () => {
 
     await request(app)
       .post('/api/quotes')
-      .set('x-quote-api-key', QUOTE_KEY)
+      .set('api-key', QUOTE_KEY)
       .set('authorization', STAFF_AUTHORIZATION)
       .set('x-request-id', 'r-log-1')
       .send(validRequest);
@@ -113,8 +113,7 @@ describe('structured logging', () => {
       expect(chunk).not.toContain(QUOTE_KEY);
       expect(chunk).not.toContain(STAFF_PASSWORD);
       expect(chunk).not.toContain(STAFF_AUTHORIZATION);
-      expect(chunk).not.toContain('x-api-key');
-      expect(chunk).not.toContain('x-quote-api-key');
+      expect(chunk).not.toContain('api-key');
     }
   });
 });

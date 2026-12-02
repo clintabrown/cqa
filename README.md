@@ -8,7 +8,7 @@ This repository contains a lending platform tool. A staff member enters loan det
 | --- | --- | --- |
 | `apps/web` | The web app. A form, a quote display, and a status region. | 5173 |
 | `apps/quote-api` | The quote API. It holds the vendor API key. It calls the vendor API for the web app. | Not published |
-| `apps/vendor-api` | The mock vendor API. It needs a valid `x-api-key` header. It fails 1 request in 100 at random. | Not published |
+| `apps/vendor-api` | The mock vendor API. It needs a valid `api-key` header. It fails 1 request in 100 at random. | Not published |
 | `packages/shared` | The agreed contract as code. Zod schemas, domain limits, and the logger. The three apps share it. | - |
 
 Only the web container publishes a host port. Nginx proxies `/api/` to the quote API over the Compose network. The quote API and the vendor API are reachable only from that network. In local development both APIs bind to `127.0.0.1`.
@@ -16,7 +16,7 @@ Only the web container publishes a host port. Nginx proxies `/api/` to the quote
 ## Architecture
 
 ```
-Browser ── POST /api/quotes ──> quote API ── POST /v1/quotes + x-api-key ──> vendor API (mock)
+Browser ── POST /api/quotes ──> quote API ── POST /v1/quotes + api-key ──> vendor API (mock)
 ```
 
 The browser never receives the vendor API key or the quote API key. The quote API stores the vendor key as a secret. The web proxy stores the quote API key and sets it on the forwarded request. The vendor API checks its key on every request.

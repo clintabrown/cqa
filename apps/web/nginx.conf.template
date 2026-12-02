@@ -19,7 +19,7 @@ server {
     proxy_set_header X-Request-Id $http_x_request_id;
     # The quote API checks the staff credential. It is never trusted as a
     # proxy key. Replace any client-supplied proxy key with the private value.
-    proxy_set_header X-Quote-Api-Key "${QUOTE_API_KEY}";
+    proxy_set_header Api-Key "${QUOTE_API_KEY}";
     proxy_read_timeout 30s;
   }
 

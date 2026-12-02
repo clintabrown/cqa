@@ -83,7 +83,7 @@ export function createVendorQuoteClient(
     const start = now();
     const headers: Record<string, string> = {
       'content-type': 'application/json',
-      'x-api-key': config.vendorApiKey,
+      'api-key': config.vendorApiKey,
     };
     if (options.requestId !== undefined) {
       headers['x-request-id'] = options.requestId;

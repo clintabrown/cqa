@@ -37,7 +37,7 @@ describe('POST /v1/quotes security', () => {
   it('rejects a request with an unknown API key', async () => {
     const response = await request(makeApp())
       .post('/v1/quotes')
-      .set('x-api-key', 'wrong-key')
+      .set('api-key', 'wrong-key')
       .send(validRequest);
 
     expect(response.status).toBe(401);
@@ -49,7 +49,7 @@ describe('POST /v1/quotes security', () => {
     const missing = await request(app).post('/v1/quotes').send(validRequest);
     const wrong = await request(app)
       .post('/v1/quotes')
-      .set('x-api-key', 'wrong-key')
+      .set('api-key', 'wrong-key')
       .send(validRequest);
 
     expect(missing.status).toBe(401);
@@ -62,7 +62,7 @@ describe('POST /v1/quotes validation', () => {
   it('rejects a request with a missing field and reports the field', async () => {
     const response = await request(makeApp())
       .post('/v1/quotes')
-      .set('x-api-key', VALID_KEY)
+      .set('api-key', VALID_KEY)
       .send({ loanTermInMonths: 36, riskBand: 'MEDIUM' });
 
     expect(response.status).toBe(400);
@@ -74,7 +74,7 @@ describe('POST /v1/quotes validation', () => {
   it('rejects a risk band outside the agreed set', async () => {
     const response = await request(makeApp())
       .post('/v1/quotes')
-      .set('x-api-key', VALID_KEY)
+      .set('api-key', VALID_KEY)
       .send({ ...validRequest, riskBand: 'EXTREME' });
 
     expect(response.status).toBe(400);
@@ -84,7 +84,7 @@ describe('POST /v1/quotes validation', () => {
   it('rejects a malformed JSON body', async () => {
     const response = await request(makeApp())
       .post('/v1/quotes')
-      .set('x-api-key', VALID_KEY)
+      .set('api-key', VALID_KEY)
       .set('Content-Type', 'application/json')
       .send('{"loanAmount":');
 
@@ -95,7 +95,7 @@ describe('POST /v1/quotes validation', () => {
   it('rejects a body over the limit with 413', async () => {
     const response = await request(makeApp())
       .post('/v1/quotes')
-      .set('x-api-key', VALID_KEY)
+      .set('api-key', VALID_KEY)
       .send({ ...validRequest, loanAmount: 'a'.repeat(150_000) });
 
     expect(response.status).toBe(413);
@@ -108,7 +108,7 @@ describe('POST /v1/quotes success', () => {
     for (const riskBand of ['LOW', 'MEDIUM', 'HIGH'] as const) {
       const response = await request(makeApp())
         .post('/v1/quotes')
-        .set('x-api-key', VALID_KEY)
+        .set('api-key', VALID_KEY)
         .send({ ...validRequest, riskBand });
 
       expect(response.status).toBe(200);
@@ -130,11 +130,11 @@ describe('POST /v1/quotes success', () => {
     const app = makeApp();
     const first = await request(app)
       .post('/v1/quotes')
-      .set('x-api-key', VALID_KEY)
+      .set('api-key', VALID_KEY)
       .send(validRequest);
     const second = await request(app)
       .post('/v1/quotes')
-      .set('x-api-key', VALID_KEY)
+      .set('api-key', VALID_KEY)
       .send(validRequest);
 
     expect(first.body.quoteId).not.toBe(second.body.quoteId);
@@ -147,7 +147,7 @@ describe('POST /v1/quotes failure simulation', () => {
 
     const response = await request(app)
       .post('/v1/quotes')
-      .set('x-api-key', VALID_KEY)
+      .set('api-key', VALID_KEY)
       .send(validRequest);
 
     expect(response.status).toBe(503);
@@ -167,7 +167,7 @@ describe('POST /v1/quotes failure simulation', () => {
 
     const response = await request(app)
       .post('/v1/quotes')
-      .set('x-api-key', VALID_KEY)
+      .set('api-key', VALID_KEY)
       .send({ ...validRequest, loanAmount: 0 });
 
     expect(response.status).toBe(400);
@@ -180,14 +180,14 @@ describe('request IDs and routes', () => {
 
     const echoed = await request(app)
       .post('/v1/quotes')
-      .set('x-api-key', VALID_KEY)
+      .set('api-key', VALID_KEY)
       .set('x-request-id', 'r-fixed')
       .send(validRequest);
     expect(echoed.headers['x-request-id']).toBe('r-fixed');
 
     const created = await request(app)
       .post('/v1/quotes')
-      .set('x-api-key', VALID_KEY)
+      .set('api-key', VALID_KEY)
       .send(validRequest);
     expect(created.headers['x-request-id']).toEqual(expect.any(String));
   });

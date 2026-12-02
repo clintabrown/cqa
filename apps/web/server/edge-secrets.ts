@@ -1,5 +1,5 @@
 /** Must match QUOTE_API_KEY_HEADER in the quote API. */
-export const QUOTE_API_KEY_HEADER = 'x-quote-api-key';
+export const QUOTE_API_KEY_HEADER = 'api-key';
 
 /**
  * Keep this rule aligned with the quote API config.

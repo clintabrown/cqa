@@ -68,13 +68,13 @@ Base URL: `http://localhost:3002` in local development. The service binds to the
 
 ### `POST /v1/quotes`
 
-Security: set the `x-api-key` header to a key from the vendor key list. The response for a missing key and an unknown key is the same.
+Security: set the `api-key` header to a key from the vendor key list. The response for a missing key and an unknown key is the same.
 
 | Status | Error code | Cause |
 | --- | --- | --- |
 | 200 | - | The quote was generated. |
 | 400 | `VALIDATION_ERROR` | The payload breaks the contract. The `details` array names the fields. |
-| 401 | `UNAUTHORIZED` | The `x-api-key` header is missing or unknown. |
+| 401 | `UNAUTHORIZED` | The `api-key` header is missing or unknown. |
 | 413 | `PAYLOAD_TOO_LARGE` | The body exceeds 100 kB. |
 | 503 | `VENDOR_UNAVAILABLE` | The random failure simulation. 3 requests in 100 fail by default. |
 
@@ -113,14 +113,14 @@ The web app calls this route after the staff member submits the sign-in form. Se
 
 ### `POST /api/quotes`
 
-The caller must send the staff Basic `Authorization` header and `x-quote-api-key` with the value of `QUOTE_API_KEY`. The web proxy sets the proxy key and replaces any client-supplied value. A browser never holds this key. `Origin` is not checked as a credential: a non-browser caller can omit it or set an allowed value. CORS only controls which browser origins may read a response.
+The caller must send the staff Basic `Authorization` header and `api-key` with the value of `QUOTE_API_KEY`. The web proxy sets the proxy key and replaces any client-supplied value. A browser never holds this key. `Origin` is not checked as a credential: a non-browser caller can omit it or set an allowed value. CORS only controls which browser origins may read a response.
 
 | Status | Error code | Cause |
 | --- | --- | --- |
 | 200 | - | The quote from the vendor. |
 | 400 | `VALIDATION_ERROR` | The payload breaks the contract. The `details` array names the fields. |
 | 400 | `INVALID_JSON` | The body is not valid JSON. |
-| 401 | `UNAUTHORIZED` | The staff credential or the `x-quote-api-key` header is missing or wrong. |
+| 401 | `UNAUTHORIZED` | The staff credential or the `api-key` header is missing or wrong. |
 | 413 | `PAYLOAD_TOO_LARGE` | The body exceeds 100 kB. |
 | 429 | `RATE_LIMITED` | The caller passed the quote rate limit. The window is configurable. |
 | 500 | `VENDOR_CONFIGURATION` | The vendor rejected our key. Check `VENDOR_API_KEY` and `VENDOR_API_KEYS`. |
@@ -181,7 +181,7 @@ Call the quote API directly in local development. The request needs the staff cr
 curl -u "$STAFF_BASIC_AUTH_USER:$STAFF_BASIC_AUTH_PASSWORD" \
   -X POST http://localhost:3001/api/quotes \
   -H 'Content-Type: application/json' \
-  -H "x-quote-api-key: $QUOTE_API_KEY" \
+  -H "api-key: $QUOTE_API_KEY" \
   -d '{"loanAmount":25000,"loanTermInMonths":36,"riskBand":"HIGH"}'
 ```
 
@@ -190,7 +190,7 @@ The vendor API is not published. Call it only from another container on the Comp
 ```bash
 docker compose exec quote-api sh -c 'wget -qO- \
   --header "Content-Type: application/json" \
-  --header "x-api-key: $VENDOR_API_KEY" \
+  --header "api-key: $VENDOR_API_KEY" \
   --post-data "{\"loanAmount\":25000,\"loanTermInMonths\":36,\"riskBand\":\"HIGH\"}" \
   http://vendor-api:3002/v1/quotes'
 ```
@@ -201,7 +201,7 @@ Watch the failure path. Start the vendor API with `VENDOR_FAILURE_RATE=1`. Then 
 curl -u "$STAFF_BASIC_AUTH_USER:$STAFF_BASIC_AUTH_PASSWORD" \
   -X POST http://localhost:3001/api/quotes \
   -H 'Content-Type: application/json' \
-  -H "x-quote-api-key: $QUOTE_API_KEY" \
+  -H "api-key: $QUOTE_API_KEY" \
   -d '{"loanAmount":25000,"loanTermInMonths":36,"riskBand":"HIGH"}'
 ```
 

@@ -4,7 +4,7 @@ import type { VendorConfig } from '../config';
 import { createQuote } from '../services/commission';
 
 /** The header that carries the vendor API key. */
-export const API_KEY_HEADER = 'x-api-key';
+export const API_KEY_HEADER = 'api-key';
 
 /** Creates the quote routes for the mock vendor API. */
 export function createQuotesRouter(config: VendorConfig, logger: Logger): Router {

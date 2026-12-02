@@ -26,7 +26,7 @@ System(cqa, "Commission Quote App", "Generates a commission quote from the loan 
 System_Ext(realVendor, "Vendor Commission Quote API", "The third-party quote service. This service is under construction. The mock in this repository follows the agreed contract.")
 
 Rel(staff, cqa, "Uses", "Browser, HTTPS")
-Rel(cqa, realVendor, "Requests quotes", "JSON, HTTPS, x-api-key")
+Rel(cqa, realVendor, "Requests quotes", "JSON, HTTPS, api-key")
 ```
 
 One security rule sets the context: a browser must never hold a third-party API key. The quote API separates the browser from the vendor API. [ADR-002](../adrs/ADR-002-backend-for-frontend-security-topology.md) records this topology.
@@ -49,8 +49,8 @@ System_Boundary(cqa, "Commission Quote App") {
 System_Ext(realVendor, "Vendor Commission Quote API", "The third-party quote service. This service is under construction.")
 
 Rel(staff, web, "Uses", "Browser, staff sign-in")
-Rel(web, quoteApi, "Generates a quote", "POST /api/quotes, JSON, x-quote-api-key")
-Rel(quoteApi, vendorApi, "Requests a quote", "POST /v1/quotes, JSON, x-api-key")
+Rel(web, quoteApi, "Generates a quote", "POST /api/quotes, JSON, api-key")
+Rel(quoteApi, vendorApi, "Requests a quote", "POST /v1/quotes, JSON, api-key")
 Rel(vendorApi, realVendor, "Is a mock of", "Same contract and payloads")
 Rel(web, shared, "Validates input and output", "TypeScript import, @cqa/shared/contract")
 Rel(quoteApi, shared, "Validates payloads and logs", "TypeScript import, @cqa/shared")
@@ -86,7 +86,7 @@ The build order matters. The shared package builds first. Each app compiles agai
 - Requires the proxy key on `POST /api/quotes`. The web proxy sets it. A browser value is not trusted. Origin is not a credential.
 - Limits authorized quote requests and caps in-flight vendor calls. Unauthorized calls do not call the vendor and do not consume the rate limit.
 - Validates each request body against the shared request schema.
-- Calls `POST /v1/quotes` with the `x-api-key` header.
+- Calls `POST /v1/quotes` with the `api-key` header.
 - Retries a 5xx answer, a timeout, or a network error. It makes up to 3 retries.
 - Does not retry a 401, a 400, or a malformed answer. Those failures repeat.
 - Maps each vendor failure kind to one status code, one error code, and one friendly message.
@@ -94,7 +94,7 @@ The build order matters. The shared package builds first. Each app compiles agai
 
 **The vendor API.**
 
-- Checks the `x-api-key` header against its key list. A missing key and an unknown key get the same answer.
+- Checks the `api-key` header against its key list. A missing key and an unknown key get the same answer.
 - Validates each request body against the shared request schema.
 - Fails valid requests at random. The default rate is 0.03.
 - Calculates the quote with the domain rules of [ADR-008](../adrs/ADR-008-commission-domain-rules.md).
@@ -110,8 +110,8 @@ The build order matters. The shared package builds first. Each app compiles agai
 ### How the containers communicate
 
 - The browser never calls the vendor API. Only the quote API does.
-- The quote API sends the vendor key in the `x-api-key` header. The vendor API checks the key on every request.
-- The web proxy sends the quote key in the `x-quote-api-key` header. The quote API checks the key before it parses the body.
+- The quote API sends the vendor key in the `api-key` header. The vendor API checks the key on every request.
+- The web proxy sends the quote key in the `api-key` header. The quote API checks the key before it parses the body.
 - Both APIs limit the request body to 100 kB. A larger body gets a 413.
 - The quote API accepts an `x-request-id` header from the caller, or it makes a new ID. It echoes the ID in the response. It sends the same ID to the vendor API. The logs of both APIs carry the ID. This ID correlates one request across both APIs.
 

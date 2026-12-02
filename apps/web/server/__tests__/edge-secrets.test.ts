@@ -48,7 +48,7 @@ STAFF_BASIC_AUTH_PASSWORD='staff-password-16'
 describe('proxy header', () => {
   it('replaces a client-supplied quote API key', () => {
     const headers = new Map<string, string | string[] | undefined>([
-      ['x-quote-api-key', 'from-the-browser'],
+      ['api-key', 'from-the-browser'],
     ]);
     const writer = {
       removeHeader(name: string) {
@@ -59,6 +59,6 @@ describe('proxy header', () => {
       },
     };
     setQuoteApiKeyHeader(writer, PRIVATE_KEY);
-    expect(headers.get('x-quote-api-key')).toBe(PRIVATE_KEY);
+    expect(headers.get('api-key')).toBe(PRIVATE_KEY);
   });
 });

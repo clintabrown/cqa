@@ -7,7 +7,7 @@ import { secretEqual } from './secret-equal';
  * The header the web proxy sets. The browser never sends a trusted value.
  * Vite and nginx must use this same name.
  */
-export const QUOTE_API_KEY_HEADER = 'x-quote-api-key';
+export const QUOTE_API_KEY_HEADER = 'api-key';
 
 const UNAUTHORIZED_BODY = apiErrorBody('UNAUTHORIZED', 'The caller is not authorized.');
 const RATE_LIMIT_BODY = apiErrorBody('RATE_LIMITED', 'Too many quote requests. Try again shortly.');
